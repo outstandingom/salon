@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "326856397541",
+    "project_id": "sevaontime-salon-2026",
+    "storage_bucket": "sevaontime-salon-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:326856397541:android:fb624ea95e0928f9d0fa0c",
+        "android_client_info": {
+          "package_name": "com.sevaontime.salon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAF1jWQ3_RMcZssUXKxRdCG39MAhP27zNY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
