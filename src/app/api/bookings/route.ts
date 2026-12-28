@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServerSupabase, isSupabaseConfigured } from '@/lib/supabase';
-import { MAX_SERVICES_PER_BOOKING, TOKEN_PERCENTAGE } from '@/lib/utils';
+import { MAX_SERVICES_PER_BOOKING, TOKEN_PERCENTAGE, formatINR } from '@/lib/utils';
+import { sendFcmToTokens, isFcmConfigured } from '@/lib/fcm';
 
 const BookingInputSchema = z.object({
   salon_id: z.string().uuid(),
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
   const { data: salon, error: salonErr } = await supabase
     .from('salons')
-    .select('id, upi_id, status')
+    .select('id, name, user_id, upi_id, status')
     .eq('id', parsed.salon_id)
     .single();
   if (salonErr || !salon) {
@@ -116,6 +117,28 @@ export async function POST(req: NextRequest) {
 
   if (joinErr) {
     return NextResponse.json({ error: joinErr.message }, { status: 500 });
+  }
+
+  // Best-effort FCM push notification to the salon owner (when service role + Firebase key are configured)
+  if (isFcmConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const adminClient = createServerSupabase();
+      const { data: tokenRows } = await adminClient
+        .from('device_tokens')
+        .select('token')
+        .eq('user_id', salon.user_id);
+      const tokens = (tokenRows ?? []).map((r) => String(r.token));
+      if (tokens.length > 0) {
+        await sendFcmToTokens(tokens, {
+          title: `New Booking at ${salon.name}`,
+          body: `${appUser.full_name} booked for ${parsed.booking_date} at ${parsed.booking_time} (${formatINR(totalAmount)})`,
+          route: '/bookings',
+          data: { booking_id: booking.id },
+        });
+      }
+    } catch {
+      // Never fail booking creation if push delivery has a transient error
+    }
   }
 
   return NextResponse.json({ booking, totalAmount, tokenAmount }, { status: 201 });

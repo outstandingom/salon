@@ -123,6 +123,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setOwnerSalon(null);
   }, []);
 
+  // Register Android FCM push token automatically when running inside SevaOnTime native app
+  React.useEffect(() => {
+    if (!session?.access_token || typeof window === 'undefined') return;
+    const bridge = (window as unknown as {
+      SevaAndroid?: { getFcmToken?: () => string; isNativeApp?: () => boolean };
+    }).SevaAndroid;
+
+    const registerToken = async (fcmToken: string) => {
+      if (!fcmToken || fcmToken.length < 20) return;
+      try {
+        await fetch('/api/notifications/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            token: fcmToken,
+            platform: 'android',
+            device_label: 'SevaOnTime Android',
+          }),
+        });
+      } catch {
+        // Non-blocking background sync
+      }
+    };
+
+    const existing = bridge?.getFcmToken?.();
+    if (existing) registerToken(existing);
+
+    const onTokenEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ token?: string }>;
+      if (custom.detail?.token) registerToken(custom.detail.token);
+    };
+    window.addEventListener('seva:fcm-token', onTokenEvent);
+    return () => window.removeEventListener('seva:fcm-token', onTokenEvent);
+  }, [session?.access_token]);
+
   return (
     <AuthContext.Provider
       value={{
