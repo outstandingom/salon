@@ -2,14 +2,23 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, ChevronLeft, ChevronRight, Copy, Star, Clock, Calendar, QrCode } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  Clock,
+  Copy,
+  MapPin,
+  QrCode,
+  Star,
+  UserCheck,
+} from 'lucide-react';
 import type { Barber, BookedSlot, Salon, SalonService } from '@/types/database';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Input, Label, Textarea } from '@/components/ui/Input';
-import { Skeleton } from '@/components/ui/Card';
+import { PromoAdBanner } from '@/components/PromoAdBanner';
 import { useToast } from '@/components/ui/Toast';
 import {
   cn,
@@ -23,11 +32,29 @@ import {
 } from '@/lib/utils';
 
 const STEPS = [
-  { id: 1, label: 'Barber' },
-  { id: 2, label: 'Services' },
-  { id: 3, label: 'Slot' },
-  { id: 4, label: 'Pay & Confirm' },
+  { id: 1, num: '01', label: 'Barber' },
+  { id: 2, num: '02', label: 'Services' },
+  { id: 3, num: '03', label: 'Slot' },
+  { id: 4, num: '04', label: 'Pay & Confirm' },
 ];
+
+function DarkSectionHeading({ label }: { label: string }) {
+  return (
+    <div className="mb-3.5 flex items-center gap-2.5">
+      <span className="shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-neutral-200">
+        {label}
+      </span>
+      <span
+        aria-hidden="true"
+        className="h-2 w-2 shrink-0 rounded-full bg-[#FACC15] shadow-[0_0_8px_rgba(250,204,21,0.85)]"
+      />
+      <span
+        aria-hidden="true"
+        className="h-px flex-1 bg-gradient-to-r from-[#FACC15]/50 to-transparent"
+      />
+    </div>
+  );
+}
 
 export function BookingDrawer({
   salon,
@@ -107,7 +134,6 @@ export function BookingDrawer({
       .then(async ({ data, error }) => {
         if (!active) return;
         if (error) {
-          // Fallback if RPC isn't created yet
           const fallback = await supabase
             .from('bookings')
             .select('booking_time, total_duration_minutes')
@@ -244,83 +270,124 @@ export function BookingDrawer({
       open={open}
       onClose={onClose}
       variant="drawer"
+      theme="dark"
+      onBack={() => (step > 1 ? setStep((s) => s - 1) : onClose())}
       title={`Book at ${salon.name}`}
-      subtitle={`${salon.city} · ${formatTime(salon.opening_time)} – ${formatTime(salon.closing_time)}`}
+      subtitleNode={
+        <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-neutral-400">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+          <span className="truncate">
+            {salon.city} · {formatTime(salon.opening_time)} – {formatTime(salon.closing_time)}
+          </span>
+        </span>
+      }
       footer={
-        <div className="flex items-center justify-between gap-3">
-          {step > 1 ? (
-            <Button variant="outline" size="md" onClick={() => setStep((s) => s - 1)}>
-              <ChevronLeft className="h-4 w-4" />
-              Back
-            </Button>
-          ) : (
-            <div className="text-xs font-semibold text-[#525252]">
-              {selectedServices.length > 0 && (
-                <span>
-                  {selectedServices.length} svc · <strong className="text-[#0A0A0A]">{formatINR(totalAmount)}</strong>
-                </span>
-              )}
+        <div className="space-y-2.5">
+          {step >= 2 && step < 4 && selectedServices.length > 0 && (
+            <div className="flex items-center justify-between px-1 text-xs">
+              <span className="text-neutral-400">
+                {selectedServices.length} service{selectedServices.length > 1 ? 's' : ''} · {totalDuration} mins
+              </span>
+              <span className="font-mono font-bold text-[#FACC15]">{formatINR(totalAmount)}</span>
             </div>
           )}
 
           {step < 4 ? (
-            <Button variant="primary" size="md" onClick={handleNext} disabled={loadingData}>
+            <button
+              type="button"
+              disabled={loadingData}
+              onClick={handleNext}
+              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FACC15] text-[15px] font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] active:scale-[0.99] disabled:opacity-55 cursor-pointer"
+            >
               Continue
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+              <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+            </button>
           ) : (
-            <Button variant="dark" size="md" loading={submitting} onClick={handleConfirm}>
-              <Check className="h-4 w-4" />
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={submitting}
+              onClick={handleConfirm}
+              className="h-[52px] rounded-2xl text-[15px] font-bold shadow-none"
+            >
+              <Check className="h-4 w-4" strokeWidth={2.5} />
               Confirm Booking
             </Button>
           )}
         </div>
       }
     >
-      {/* Stepper */}
-      <div className="mb-5 grid grid-cols-4 gap-1.5 rounded-2xl border-[1.5px] border-[#0A0A0A] bg-white p-1.5">
-        {STEPS.map((s) => {
+      {/* 4-Step Dark Pill Stepper */}
+      <div className="mb-6 flex items-center justify-between gap-1 rounded-2xl border border-white/10 bg-[#121212] p-1.5">
+        {STEPS.map((s, idx) => {
           const active = step === s.id;
           const done = step > s.id;
           return (
-            <div
-              key={s.id}
-              className={cn(
-                'flex flex-col items-center justify-center rounded-xl py-2 px-1 text-center transition',
-                active && 'bg-[#FACC15] text-[#0A0A0A]',
-                done && 'bg-[#0A0A0A] text-[#FACC15]',
-                !active && !done && 'text-[#737373]'
+            <React.Fragment key={s.id}>
+              <div
+                className={cn(
+                  'flex flex-1 flex-col items-center justify-center rounded-xl py-2 px-1.5 text-center transition',
+                  active && 'bg-[#FACC15] text-[#0A0A0A]',
+                  done && 'bg-[#FACC15]/15 text-[#FACC15]',
+                  !active && !done && 'text-neutral-400'
+                )}
+              >
+                <span className="font-mono text-[10px] font-bold leading-none">
+                  {done ? '✓' : s.num}
+                </span>
+                <span className="mt-1 text-[11px] font-bold leading-tight whitespace-nowrap">
+                  {s.label}
+                </span>
+              </div>
+              {idx < STEPS.length - 1 && (
+                <span aria-hidden="true" className="h-px w-2.5 shrink-0 bg-white/15" />
               )}
-            >
-              <span className="font-mono text-[10px] font-bold">
-                {done ? '✓' : `0${s.id}`}
-              </span>
-              <span className="text-[11px] font-bold leading-tight">{s.label}</span>
-            </div>
+            </React.Fragment>
           );
         })}
       </div>
 
       {/* Step 1: Barber */}
       {step === 1 && (
-        <div className="space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-            Choose your stylist / barber
-          </div>
+        <div>
+          <DarkSectionHeading label="Choose your stylist / barber" />
+
           {loadingData ? (
-            <div className="space-y-2.5">
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
+            <div className="space-y-3">
+              <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-[#141414]" />
+              <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-[#141414]" />
             </div>
           ) : barbers.length === 0 ? (
-            <div className="rounded-2xl border-[1.5px] border-dashed border-[#0A0A0A]/30 bg-white p-5 text-center">
-              <p className="text-sm font-semibold text-[#0A0A0A]">Any available stylist</p>
-              <p className="mt-1 text-xs text-[#737373]">
-                This salon hasn&apos;t added individual barbers yet. Click Continue to pick your services.
-              </p>
+            <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] p-4 shadow-[0_0_26px_rgba(250,204,21,0.18)]">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FACC15]/20 text-[#FACC15]">
+                <UserCheck className="h-6 w-6" />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#17140B] bg-[#FACC15] text-[#0A0A0A]">
+                  <Check className="h-3 w-3" strokeWidth={3.5} />
+                </span>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display text-[15px] font-bold text-white">
+                    Any available stylist
+                  </span>
+                  <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FACC15]">
+                    Recommended
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                  This salon hasn&apos;t added individual barbers yet. Click Continue to pick your services.
+                </p>
+              </div>
+
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-[#0A0A0A]">
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </div>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {barbers.map((barber) => {
                 const selected = selectedBarber?.id === barber.id;
                 return (
@@ -329,66 +396,65 @@ export function BookingDrawer({
                     type="button"
                     onClick={() => setSelectedBarber(barber)}
                     className={cn(
-                      'flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] p-3 text-left transition cursor-pointer',
+                      'flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] p-3.5 text-left transition cursor-pointer',
                       selected
-                        ? 'border-[#0A0A0A] bg-[#FEF9C3] shadow-[3px_3px_0px_#0A0A0A]'
-                        : 'border-[#0A0A0A]/20 bg-white hover:border-[#0A0A0A]'
+                        ? 'border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_24px_rgba(250,204,21,0.16)]'
+                        : 'border-white/10 bg-[#141414] hover:border-white/30'
                     )}
                   >
                     <img
                       src={barber.image_url || DEFAULT_BARBER_IMAGE}
                       alt={barber.name}
-                      className="h-14 w-14 rounded-xl border border-[#0A0A0A] object-cover shrink-0"
+                      className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-sm font-bold text-[#0A0A0A] truncate">
+                        <span className="font-display text-sm font-bold text-white truncate">
                           {barber.name}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0A0A0A] px-2 py-0.5 text-[11px] font-bold text-[#FACC15]">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-[#1F1F1F] px-2 py-0.5 text-[11px] font-bold text-[#FACC15]">
                           <Star className="h-3 w-3 fill-[#FACC15]" />
                           {Number(barber.rating ?? 4.5).toFixed(1)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-medium text-[#525252]">
+                      <p className="mt-0.5 text-xs text-neutral-400">
                         {barber.specialization || 'General Stylist'} · {barber.experience_years} yrs exp
                       </p>
                     </div>
                     <div
                       className={cn(
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[1.5px]',
-                        selected ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15]' : 'border-[#0A0A0A]/30'
+                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition',
+                        selected
+                          ? 'border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
+                          : 'border-white/20 bg-transparent'
                       )}
                     >
-                      {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      {selected && <Check className="h-4 w-4" strokeWidth={3} />}
                     </div>
                   </button>
                 );
               })}
             </div>
           )}
+
+          {/* Promo banner matching mockup */}
+          <PromoAdBanner className="mt-5" />
         </div>
       )}
 
       {/* Step 2: Services */}
       {step === 2 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
-              Select services ({selectedServices.length}/{MAX_SERVICES_PER_BOOKING})
-            </span>
-            {selectedServices.length > 0 && (
-              <span className="font-mono text-xs font-bold text-[#0A0A0A]">
-                {totalDuration} min · {formatINR(totalAmount)}
-              </span>
-            )}
-          </div>
+        <div>
+          <DarkSectionHeading
+            label={`Select services (${selectedServices.length}/${MAX_SERVICES_PER_BOOKING})`}
+          />
+
           {services.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#0A0A0A]/30 bg-white p-5 text-center text-xs text-[#737373]">
+            <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] p-6 text-center text-xs text-neutral-400">
               No services available for this salon yet.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {services.map((svc) => {
                 const checked = selectedServices.some((s) => s.id === svc.id);
                 return (
@@ -397,29 +463,31 @@ export function BookingDrawer({
                     type="button"
                     onClick={() => toggleService(svc)}
                     className={cn(
-                      'flex w-full items-center justify-between gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left transition cursor-pointer',
+                      'flex w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition cursor-pointer',
                       checked
-                        ? 'border-[#0A0A0A] bg-[#FEF9C3] shadow-[2.5px_2.5px_0px_#0A0A0A]'
-                        : 'border-[#0A0A0A]/20 bg-white hover:border-[#0A0A0A]'
+                        ? 'border-[#FACC15] bg-[#1F1A0D] shadow-[0_0_20px_rgba(250,204,21,0.12)]'
+                        : 'border-white/10 bg-[#141414] hover:border-white/30'
                     )}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={cn(
-                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1.5px]',
-                          checked ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15]' : 'border-[#0A0A0A]/40 bg-white'
+                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border',
+                          checked
+                            ? 'border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
+                            : 'border-white/25 bg-transparent'
                         )}
                       >
                         {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-[#0A0A0A] truncate">{svc.service_name}</div>
-                        <div className="flex items-center gap-1 text-xs text-[#525252]">
+                        <div className="truncate text-sm font-bold text-white">{svc.service_name}</div>
+                        <div className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400">
                           <Clock className="h-3 w-3" /> {svc.estimated_time_minutes} mins
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono text-sm font-bold text-[#0A0A0A] shrink-0">
+                    <span className="shrink-0 font-mono text-sm font-bold text-[#FACC15]">
                       {formatINR(svc.price)}
                     </span>
                   </button>
@@ -432,39 +500,42 @@ export function BookingDrawer({
 
       {/* Step 3: Date & Slot */}
       {step === 3 && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div>
-            <Label htmlFor="booking-date" required>
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5" /> Preferred Date
-              </span>
-            </Label>
-            <Input
-              id="booking-date"
-              type="date"
-              min={new Date().toISOString().split('T')[0]}
-              value={selectedDate}
-              onChange={(e) => {
-                setSelectedDate(e.target.value);
-                setSelectedTime(null);
-              }}
-            />
+            <DarkSectionHeading label="Preferred date" />
+            <div className="relative">
+              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#FACC15]" />
+              <input
+                id="booking-date"
+                type="date"
+                min={new Date().toISOString().split('T')[0]}
+                value={selectedDate}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setSelectedTime(null);
+                }}
+                className="h-12 w-full rounded-2xl border border-white/15 bg-[#141414] pl-10 pr-4 text-sm font-semibold text-white [color-scheme:dark] focus:border-[#FACC15] focus:outline-none"
+              />
+            </div>
           </div>
 
           <div>
-            <Label required>Available Time Slots ({totalDuration} min session)</Label>
+            <DarkSectionHeading label={`Available slots (${totalDuration} min)`} />
             {loadingSlots ? (
               <div className="grid grid-cols-3 gap-2">
                 {Array.from({ length: 9 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10 w-full" />
+                  <div
+                    key={i}
+                    className="h-11 animate-pulse rounded-xl border border-white/10 bg-[#141414]"
+                  />
                 ))}
               </div>
             ) : timeSlots.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#0A0A0A]/30 bg-white p-5 text-center text-xs font-semibold text-[#737373]">
+              <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] p-5 text-center text-xs font-semibold text-neutral-400">
                 No slots available on this date (salon may be closed on Sundays).
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 {timeSlots.map((slot) => {
                   const selected = selectedTime === slot.value;
                   return (
@@ -474,10 +545,14 @@ export function BookingDrawer({
                       disabled={slot.booked}
                       onClick={() => setSelectedTime(slot.value)}
                       className={cn(
-                        'h-10 rounded-xl border-[1.5px] font-mono text-xs font-bold transition cursor-pointer',
-                        slot.booked && 'cursor-not-allowed border-[#E5E5E0] bg-[#EAEAE4] text-[#A3A3A3] line-through',
-                        !slot.booked && !selected && 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#FEFCE8]',
-                        selected && 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15] shadow-[2px_2px_0px_#FACC15]'
+                        'h-11 rounded-xl border font-mono text-xs font-bold transition cursor-pointer',
+                        slot.booked &&
+                          'cursor-not-allowed border-white/5 bg-[#101010] text-neutral-600 line-through',
+                        !slot.booked &&
+                          !selected &&
+                          'border-white/15 bg-[#141414] text-neutral-200 hover:border-[#FACC15]/60 hover:text-white',
+                        selected &&
+                          'border-[#FACC15] bg-[#FACC15] font-extrabold text-[#0A0A0A] shadow-[0_0_16px_rgba(250,204,21,0.28)]'
                       )}
                     >
                       {formatTime(slot.value)}
@@ -493,9 +568,10 @@ export function BookingDrawer({
       {/* Step 4: Pay & Confirm */}
       {step === 4 && (
         <div className="space-y-4">
-          <div className="rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] p-4 text-white">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#FACC15]">Booking Summary</div>
-            <div className="mt-2.5 space-y-1.5 text-xs">
+          <DarkSectionHeading label="Booking summary" />
+
+          <div className="rounded-2xl border border-white/15 bg-[#141414] p-4 text-white">
+            <div className="space-y-2 text-xs">
               <div className="flex justify-between gap-2">
                 <span className="text-neutral-400">Stylist</span>
                 <span className="font-semibold text-white">{selectedBarber?.name || 'Any Available'}</span>
@@ -508,17 +584,17 @@ export function BookingDrawer({
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-neutral-400">Duration</span>
-                <span className="font-semibold">{totalDuration} mins</span>
+                <span className="font-semibold text-white">{totalDuration} mins</span>
               </div>
-              <div className="border-t border-white/15 pt-2 mt-2 space-y-1">
+              <div className="mt-2 space-y-1.5 border-t border-white/10 pt-2.5">
                 {selectedServices.map((s) => (
                   <div key={s.id} className="flex justify-between gap-2">
-                    <span className="text-neutral-300 truncate">{s.service_name}</span>
-                    <span className="font-mono">{formatINR(s.price)}</span>
+                    <span className="truncate text-neutral-300">{s.service_name}</span>
+                    <span className="font-mono text-white">{formatINR(s.price)}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between border-t border-white/15 pt-2 mt-2 text-sm font-bold">
+              <div className="mt-2 flex justify-between border-t border-white/10 pt-2.5 text-sm font-bold">
                 <span>Total Amount</span>
                 <span className="font-mono">{formatINR(totalAmount)}</span>
               </div>
@@ -529,22 +605,22 @@ export function BookingDrawer({
             </div>
           </div>
 
-          <div className="rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#FEF9C3] p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
+          <div className="space-y-2.5 rounded-2xl border border-[#FACC15]/45 bg-[#1B170C] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FACC15]">
               <QrCode className="h-4 w-4" /> Pay Token via UPI
             </div>
-            <p className="text-xs text-[#404040]">
-              Transfer <strong>{formatINR(tokenAmount)}</strong> to the salon&apos;s UPI ID below, then enter your UTR / Transaction Reference ID.
+            <p className="text-xs leading-relaxed text-neutral-300">
+              Transfer <strong className="text-white">{formatINR(tokenAmount)}</strong> to the salon&apos;s UPI ID below, then enter your UTR / Transaction Reference ID.
             </p>
-            <div className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#0A0A0A] bg-white px-3.5 py-2.5">
-              <span className="font-mono text-xs font-bold text-[#0A0A0A] break-all">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0F0F0F] px-3.5 py-2.5">
+              <span className="break-all font-mono text-xs font-bold text-[#FACC15]">
                 {salon.upi_id || 'Pay at salon / ask merchant'}
               </span>
               {salon.upi_id && (
                 <button
                   type="button"
                   onClick={copyUpi}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0A0A0A] px-2.5 py-1 text-[11px] font-bold text-[#FACC15] cursor-pointer hover:bg-[#262626]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FACC15] px-2.5 py-1 text-[11px] font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] cursor-pointer"
                 >
                   <Copy className="h-3 w-3" /> Copy
                 </button>
@@ -553,25 +629,34 @@ export function BookingDrawer({
           </div>
 
           <div>
-            <Label htmlFor="booking-utr" required>
-              UPI UTR / Reference Number
-            </Label>
-            <Input
+            <label
+              htmlFor="booking-utr"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-300"
+            >
+              UPI UTR / Reference Number <span className="text-[#FACC15]">*</span>
+            </label>
+            <input
               id="booking-utr"
               placeholder="e.g. 412345678901"
               value={utr}
               onChange={(e) => setUtr(e.target.value)}
-              className="font-mono"
+              className="h-12 w-full rounded-xl border border-white/15 bg-[#141414] px-3.5 font-mono text-sm font-semibold text-white placeholder:text-neutral-500 focus:border-[#FACC15] focus:outline-none"
             />
           </div>
 
           <div>
-            <Label htmlFor="booking-notes">Special Instructions (Optional)</Label>
-            <Textarea
+            <label
+              htmlFor="booking-notes"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-300"
+            >
+              Special Instructions (Optional)
+            </label>
+            <textarea
               id="booking-notes"
               placeholder="Any style preference, beard trim note, etc."
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
+              className="min-h-[88px] w-full rounded-xl border border-white/15 bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-neutral-500 focus:border-[#FACC15] focus:outline-none"
             />
           </div>
         </div>

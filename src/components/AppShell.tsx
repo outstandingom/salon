@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { appUser, authUser, configured, loading } = useAuth();
   const { location, locating, setLocationModalOpen } = useLocation();
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/reset-password';
-  const isHome = pathname === '/';
+  const isDarkCanvas = pathname === '/' || pathname.startsWith('/bookings');
   const partner = isMerchant(appUser);
 
   if (isAuthPage) {
@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className={cn('flex min-h-screen flex-col', isHome ? 'bg-[#0A0A0A] text-white' : 'bg-[#F7F7F5]')}>
+    <div className={cn('flex min-h-screen flex-col', isDarkCanvas ? 'bg-[#0A0A0A] text-white' : 'bg-[#F7F7F5]')}>
       {!configured && <SetupBanner />}
 
       {/* Sticky Top Header (exact mockup left brand + stacked location + right gold avatar tile) */}

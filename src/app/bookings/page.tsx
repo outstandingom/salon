@@ -3,11 +3,22 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CalendarCheck, Clock, MapPin, Scissors, Store, User, Phone, RefreshCw } from 'lucide-react';
+import {
+  CalendarCheck,
+  Check,
+  Clock,
+  MapPin,
+  Phone,
+  RefreshCw,
+  Scissors,
+  Sparkles,
+  Store,
+  User,
+} from 'lucide-react';
 import type { Booking, BookingStatus } from '@/types/database';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
-import { Card, Badge, EmptyState, Skeleton, type BadgeVariant } from '@/components/ui/Card';
+import { PromoAdBanner } from '@/components/PromoAdBanner';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
@@ -23,11 +34,33 @@ import {
 
 type TabFilter = 'upcoming' | 'completed' | 'cancelled' | 'all';
 
-function statusBadgeVariant(status: BookingStatus): BadgeVariant {
-  if (status === 'confirmed') return 'confirmed';
-  if (status === 'completed') return 'completed';
-  if (status === 'cancelled') return 'cancelled';
-  return 'pending';
+function bookingOtpCode(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = (hash * 31 + id.charCodeAt(i)) % 9000;
+  }
+  return String(1000 + Math.abs(hash));
+}
+
+function formatRelativeBookingDate(dateStr?: string | null): string {
+  if (!dateStr) return '—';
+  const clean = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const tmr = new Date(now);
+  tmr.setDate(tmr.getDate() + 1);
+  const tomorrowStr = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;
+  if (clean === todayStr) return 'Today';
+  if (clean === tomorrowStr) return 'Tomorrow';
+  return formatBookingDate(dateStr, true);
+}
+
+function getMapsUrl(booking: Booking): string {
+  const query = [booking.salons?.name, booking.salons?.address, booking.salons?.city]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query || 'Salon')}`;
 }
 
 export default function BookingsPage() {
@@ -51,61 +84,73 @@ export default function BookingsPage() {
     if (partner) setViewMode('owner');
   }, [partner]);
 
-  const loadBookings = React.useCallback(async (silent = false) => {
-    if (!appUser) {
-      setLoading(false);
-      return;
-    }
-    if (!silent && !hasLoadedRef.current) {
-      setLoading(true);
-    } else {
-      setRefreshing(true);
-    }
-    try {
-      let query = supabase.from('bookings').select(`
-        *,
-        salons(id, name, address, city, image_url, contact_phone, upi_id),
-        barbers(id, name, specialization, experience_years, image_url, rating),
-        booking_services(
-          id,
-          service_id,
-          service_name_snapshot,
-          quantity,
-          price,
-          salon_services(service_name, price, estimated_time_minutes)
-        )
-      `);
-
-      if (viewMode === 'customer') {
-        query = query.eq('customer_id', appUser.id);
-      } else {
-        const { data: salons } = await supabase.from('salons').select('id').eq('user_id', appUser.id);
-        const ids = (salons ?? []).map((s) => s.id);
-        if (ids.length === 0) {
-          setBookings([]);
-          hasLoadedRef.current = true;
-          setLoading(false);
-          setRefreshing(false);
-          return;
-        }
-        query = query.in('salon_id', ids);
+  const loadBookings = React.useCallback(
+    async (silent = false) => {
+      if (!appUser) {
+        setLoading(false);
+        return;
       }
+      if (!silent && !hasLoadedRef.current) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      try {
+        let query = supabase.from('bookings').select(`
+          *,
+          salons(id, name, address, city, image_url, contact_phone, upi_id),
+          barbers(id, name, specialization, experience_years, image_url, rating),
+          booking_services(
+            id,
+            service_id,
+            service_name_snapshot,
+            quantity,
+            price,
+            salon_services(service_name, price, estimated_time_minutes)
+          )
+        `);
 
-      const { data, error } = await query.order('booking_date', { ascending: false }).order('booking_time', { ascending: false });
-      if (error) throw error;
-      setBookings((data as Booking[]) ?? []);
-      hasLoadedRef.current = true;
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to load bookings', 'error');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [appUser, viewMode, toast]);
+        if (viewMode === 'customer') {
+          query = query.eq('customer_id', appUser.id);
+        } else {
+          const { data: salons } = await supabase.from('salons').select('id').eq('user_id', appUser.id);
+          const ids = (salons ?? []).map((s) => s.id);
+          if (ids.length === 0) {
+            setBookings([]);
+            hasLoadedRef.current = true;
+            setLoading(false);
+            setRefreshing(false);
+            return;
+          }
+          query = query.in('salon_id', ids);
+        }
+
+        const { data, error } = await query
+          .order('booking_date', { ascending: false })
+          .order('booking_time', { ascending: false });
+        if (error) throw error;
+        setBookings((data as Booking[]) ?? []);
+        hasLoadedRef.current = true;
+      } catch (err) {
+        toast(err instanceof Error ? err.message : 'Failed to load bookings', 'error');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [appUser, viewMode, toast]
+  );
 
   React.useEffect(() => {
     if (!authLoading) void loadBookings(hasLoadedRef.current);
   }, [authLoading, loadBookings]);
+
+  const upcomingCount = React.useMemo(() => {
+    const today = new Date().toISOString().split('T')[0];
+    return bookings.filter(
+      (b) => ['pending', 'pending_payment', 'confirmed'].includes(b.status) && b.booking_date >= today
+    ).length;
+  }, [bookings]);
 
   const filtered = React.useMemo(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -154,312 +199,410 @@ export default function BookingsPage() {
 
   if (!authLoading && !authUser) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <EmptyState
-          icon={<CalendarCheck className="h-6 w-6" />}
-          title="Sign in to view your bookings"
-          description="Track upcoming salon appointments, token payments, or manage incoming bookings for your salon."
-          action={
+      <div className="min-h-screen bg-[#0A0A0A] px-4 py-14 text-white">
+        <div className="mx-auto max-w-md rounded-3xl border border-dashed border-white/20 bg-[#121212] px-6 py-12 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FACC15]/45 bg-[#FACC15]/10 text-[#FACC15]">
+            <CalendarCheck className="h-6 w-6" />
+          </div>
+          <h2 className="font-display text-xl font-bold text-white">Sign in to view your bookings</h2>
+          <p className="mt-1.5 text-sm text-neutral-400">
+            Track upcoming salon appointments, OTP check-in codes, and UPI token payments.
+          </p>
+          <div className="mt-5">
             <Link href="/login">
-              <Button variant="primary">Login to Continue</Button>
+              <Button type="button" variant="primary">Login to Continue</Button>
             </Link>
-          }
-        />
+          </div>
+        </div>
       </div>
     );
   }
 
+  const tabs: { id: TabFilter; label: string }[] = [
+    { id: 'upcoming', label: `Upcoming (${upcomingCount})` },
+    { id: 'completed', label: 'Completed' },
+    { id: 'cancelled', label: 'Cancelled' },
+    { id: 'all', label: 'All Bookings' },
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 rounded-3xl border-2 border-[#0A0A0A] bg-[#0A0A0A] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0A0A0A]">
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6 lg:max-w-5xl">
+        {/* Top Dark Header Card */}
+        <div className="mb-5 rounded-3xl border border-white/10 bg-[#121212] p-5 sm:p-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/45 bg-[#FACC15]/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FACC15] shadow-[0_0_18px_rgba(250,204,21,0.16)]">
+            <Sparkles className="h-3.5 w-3.5" />
             {viewMode === 'owner' ? 'Salon Owner View' : 'Customer View'}
           </span>
-          <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white">
             {viewMode === 'owner' ? 'Incoming Salon Bookings' : 'My Appointments'}
           </h1>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {partner && (
-            <div className="flex rounded-xl border border-[#FACC15]/50 bg-[#1A1A1A] p-1">
-              <button
-                type="button"
-                onClick={() => setViewMode('customer')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
-                  viewMode === 'customer' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
-                )}
-              >
-                <User className="h-3.5 w-3.5" /> Customer
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('owner')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
-                  viewMode === 'owner' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
-                )}
-              >
-                <Store className="h-3.5 w-3.5" /> Salon
-              </button>
-            </div>
-          )}
-          <Button type="button" variant="yellow-outline" size="sm" onClick={() => void loadBookings(true)}>
-            <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
-            Refresh
-          </Button>
-        </div>
-      </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void loadBookings(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#FACC15]/55 bg-[#181818] px-4 py-2 text-xs font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
+            >
+              <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
+              Refresh
+            </button>
 
-      {/* Tabs */}
-      <div className="mb-5 flex flex-wrap gap-2">
-        {(
-          [
-            { id: 'upcoming', label: 'Upcoming' },
-            { id: 'completed', label: 'Completed' },
-            { id: 'cancelled', label: 'Cancelled' },
-            { id: 'all', label: 'All Bookings' },
-          ] as const
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={cn(
-              'rounded-full border-[1.5px] px-4 py-1.5 text-xs font-bold transition cursor-pointer',
-              tab === t.id
-                ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]'
-                : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+            {partner && (
+              <div className="flex rounded-xl border border-white/15 bg-[#181818] p-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('customer')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+                    viewMode === 'customer' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
+                  )}
+                >
+                  <User className="h-3.5 w-3.5" /> Customer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('owner')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+                    viewMode === 'owner' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
+                  )}
+                >
+                  <Store className="h-3.5 w-3.5" /> Salon
+                </button>
+              </div>
             )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-44 w-full rounded-2xl" />
-          <Skeleton className="h-44 w-full rounded-2xl" />
+          </div>
         </div>
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<Scissors className="h-6 w-6" />}
-          title={`No ${tab === 'all' ? '' : tab} bookings`}
-          description={
-            viewMode === 'customer'
-              ? 'Book your next haircut or grooming session in seconds.'
-              : 'When customers book your salon services, they will appear right here.'
-          }
-          action={
-            viewMode === 'customer' ? (
-              <Link href="/">
-                <Button variant="primary">Browse Salons</Button>
-              </Link>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className="space-y-4">
-          {filtered.map((booking) => {
-            const firstSvc =
-              booking.booking_services?.[0]?.salon_services?.service_name ||
-              booking.booking_services?.[0]?.service_name_snapshot ||
-              'Salon Appointment';
+
+        {/* Status Filter Pills */}
+        <div className="mb-5 flex flex-wrap gap-2.5">
+          {tabs.map((t) => {
+            const active = tab === t.id;
             return (
-              <Card key={booking.id}>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#0A0A0A]/10 bg-[#F7F7F5] px-5 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <Badge variant={statusBadgeVariant(booking.status)}>
-                      {booking.status.replace('_', ' ')}
-                    </Badge>
-                    <span className="font-mono text-xs font-bold text-[#0A0A0A]">
-                      {shortBookingId(booking.id)}
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-[#737373]">
-                    Booked {formatBookingDate(booking.created_at)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-12 md:items-center">
-                  <div className="md:col-span-3">
-                    <img
-                      src={booking.salons?.image_url || DEFAULT_SALON_IMAGE}
-                      alt={booking.salons?.name || 'Salon'}
-                      className="h-36 w-full rounded-xl border-[1.5px] border-[#0A0A0A] object-cover md:h-28"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5 md:col-span-5">
-                    <h3 className="font-display text-lg font-bold text-[#0A0A0A]">{firstSvc}</h3>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#404040]">
-                      <MapPin className="h-3.5 w-3.5 text-[#CA8A04]" />
-                      {booking.salons?.name || 'Salon'} · {booking.salons?.city || ''}
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0A0A0A]">
-                      <Clock className="h-3.5 w-3.5 text-[#CA8A04]" />
-                      {formatBookingDate(booking.booking_date, true)} at {formatTime(booking.booking_time)}
-                    </div>
-                    <div className="text-xs text-[#525252]">
-                      Stylist: <strong className="text-[#0A0A0A]">{booking.barbers?.name || 'Any Available'}</strong>
-                      {viewMode === 'owner' && (
-                        <>
-                          {' '}· Client: <strong className="text-[#0A0A0A]">{booking.customer_name}</strong> ({booking.customer_phone})
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-3 md:col-span-4 md:items-end">
-                    <div className="md:text-right">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#737373]">Total</div>
-                      <div className="font-mono text-xl font-bold text-[#0A0A0A]">{formatINR(booking.total_amount)}</div>
-                      {Number(booking.token_amount) > 0 && (
-                        <div className="text-[11px] font-semibold text-[#CA8A04]">
-                          Token: {formatINR(booking.token_amount)}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 md:justify-end">
-                      <Button variant="dark" size="sm" onClick={() => setDetailBooking(booking)}>
-                        Details
-                      </Button>
-                      {viewMode === 'customer' && ['pending', 'pending_payment', 'confirmed'].includes(booking.status) && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setPendingAction({ booking, status: 'cancelled' })}
-                        >
-                          Cancel
-                        </Button>
-                      )}
-                      {viewMode === 'customer' && booking.status === 'completed' && (
-                        <Button variant="primary" size="sm" onClick={() => router.push('/')}>
-                          Book Again
-                        </Button>
-                      )}
-                    </div>
-
-                    {viewMode === 'owner' && (
-                      <div className="flex flex-wrap gap-1.5 md:justify-end">
-                        {(['pending', 'confirmed', 'completed', 'cancelled'] as const).map((st) => (
-                          <button
-                            key={st}
-                            type="button"
-                            disabled={booking.status === st}
-                            onClick={() => setPendingAction({ booking, status: st })}
-                            className={cn(
-                              'rounded-lg border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer',
-                              booking.status === st
-                                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15] cursor-default'
-                                : 'border-[#0A0A0A]/30 bg-white text-[#0A0A0A] hover:bg-[#FEF9C3]'
-                            )}
-                          >
-                            {st}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Card>
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={cn(
+                  'rounded-full border px-4 py-2 text-xs transition cursor-pointer',
+                  active
+                    ? 'border-[#FACC15] bg-[#FACC15] font-bold text-[#0A0A0A]'
+                    : 'border-white/15 bg-[#141414] font-semibold text-neutral-200 hover:border-white/35'
+                )}
+              >
+                {t.label}
+              </button>
             );
           })}
         </div>
-      )}
 
-      {/* Booking Details Modal */}
+        {/* Bookings List */}
+        {loading ? (
+          <div className="space-y-4">
+            <div className="h-60 animate-pulse rounded-3xl border border-white/10 bg-[#141414]" />
+            <div className="h-60 animate-pulse rounded-3xl border border-white/10 bg-[#141414]" />
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-white/20 bg-[#141414] px-6 py-12 text-center">
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15]">
+              <Scissors className="h-5 w-5" />
+            </div>
+            <h3 className="font-display text-lg font-bold text-white">
+              No {tab === 'all' ? '' : tab} bookings
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-md text-xs text-neutral-400">
+              {viewMode === 'customer'
+                ? 'Book your next haircut or grooming session in seconds.'
+                : 'When customers book your salon services, they will appear right here.'}
+            </p>
+            {viewMode === 'customer' && (
+              <div className="mt-5">
+                <Link href="/">
+                  <Button type="button" variant="primary" size="sm">
+                    Browse Salons
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filtered.map((booking) => {
+              const serviceNames = (booking.booking_services ?? [])
+                .map((item) => item.salon_services?.service_name || item.service_name_snapshot)
+                .filter(Boolean)
+                .join(' & ');
+              const subtitle = serviceNames || 'Salon Appointment';
+              const isUpcomingCard = ['confirmed', 'pending', 'pending_payment'].includes(booking.status);
+              const total = Number(booking.total_amount ?? 0);
+              const tokenPaid = Number(booking.token_amount ?? 0);
+              const remaining = Math.max(0, total - tokenPaid);
+
+              return (
+                <article
+                  key={booking.id}
+                  className={cn(
+                    'rounded-3xl border p-4 sm:p-5',
+                    isUpcomingCard
+                      ? 'border-[#FACC15]/35 bg-gradient-to-b from-[#17150F] via-[#131313] to-[#111111] shadow-[0_0_28px_rgba(250,204,21,0.08)]'
+                      : 'border-white/12 bg-[#141414]'
+                  )}
+                >
+                  {/* Row 1: Status + OTP */}
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider',
+                        booking.status === 'confirmed' && 'bg-[#22C55E] text-[#0A0A0A]',
+                        (booking.status === 'pending' || booking.status === 'pending_payment') &&
+                          'border border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FACC15]',
+                        booking.status === 'completed' &&
+                          'border border-white/20 bg-white/10 text-white',
+                        booking.status === 'cancelled' &&
+                          'border border-[#DC2626]/40 bg-[#DC2626]/20 text-[#FCA5A5]'
+                      )}
+                    >
+                      {booking.status === 'confirmed' && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      {booking.status.replace('_', ' ')}
+                    </span>
+
+                    <span className="rounded-lg border border-[#FACC15]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#FACC15]">
+                      OTP: {bookingOtpCode(booking.id)}
+                    </span>
+                  </div>
+
+                  {/* Row 2: Thumbnail + Appointment Details */}
+                  <div className="flex gap-3.5">
+                    <img
+                      src={booking.salons?.image_url || DEFAULT_SALON_IMAGE}
+                      alt={booking.salons?.name || 'Salon'}
+                      className="h-24 w-24 shrink-0 rounded-2xl border border-white/10 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate font-display text-lg font-bold leading-snug text-white">
+                        {booking.salons?.name || 'Salon'}
+                      </h2>
+                      <p className="mt-0.5 truncate text-xs text-neutral-300 sm:text-sm">{subtitle}</p>
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#FACC15]">
+                        <Clock className="h-4 w-4 shrink-0" />
+                        <span>
+                          {formatRelativeBookingDate(booking.booking_date)}, {formatTime(booking.booking_time)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-neutral-400">
+                        {booking.total_duration_minutes || 30} min Precision Slot · Zero Wait
+                      </p>
+                      <p className="mt-1 truncate text-xs text-neutral-400">
+                        {viewMode === 'owner'
+                          ? `Client: ${booking.customer_name} (${booking.customer_phone})`
+                          : [booking.salons?.address, booking.salons?.city].filter(Boolean).join(', ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Row 3: UPI Token Summary Bar */}
+                  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#FACC15]/30 bg-[#1D190F] px-3.5 py-2.5 text-xs">
+                    <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FACC15]">
+                      20%
+                    </span>
+                    <span className="text-neutral-200">
+                      UPI Token Paid: <strong className="text-white">{formatINR(tokenPaid)}</strong> · Pay{' '}
+                      <span className="text-neutral-300">{formatINR(remaining)} at Salon</span>
+                    </span>
+                  </div>
+
+                  {/* Row 4: Navigate + View Details */}
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <a
+                      href={getMapsUrl(booking)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#181818] text-sm font-semibold text-neutral-200 transition hover:border-[#FACC15]/60 hover:text-white"
+                    >
+                      <MapPin className="h-4 w-4 text-neutral-400" />
+                      Navigate
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setDetailBooking(booking)}
+                      className="flex h-11 items-center justify-center rounded-xl bg-[#FACC15] text-sm font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] cursor-pointer"
+                    >
+                      View Details
+                    </button>
+                  </div>
+
+                  {/* Contextual Secondary Actions */}
+                  {viewMode === 'customer' &&
+                    ['pending', 'pending_payment', 'confirmed'].includes(booking.status) && (
+                      <div className="mt-2.5 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setPendingAction({ booking, status: 'cancelled' })}
+                          className="text-xs font-semibold text-neutral-400 underline decoration-white/20 underline-offset-4 transition hover:text-[#FCA5A5] cursor-pointer"
+                        >
+                          Cancel Booking
+                        </button>
+                      </div>
+                    )}
+
+                  {viewMode === 'customer' && booking.status === 'completed' && (
+                    <div className="mt-2.5 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => router.push('/')}
+                        className="text-xs font-bold text-[#FACC15] underline decoration-[#FACC15]/40 underline-offset-4 hover:text-[#FEF08A] cursor-pointer"
+                      >
+                        Book Again
+                      </button>
+                    </div>
+                  )}
+
+                  {viewMode === 'owner' && (
+                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                      {(['pending', 'confirmed', 'completed', 'cancelled'] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          disabled={booking.status === st}
+                          onClick={() => setPendingAction({ booking, status: st })}
+                          className={cn(
+                            'rounded-lg border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer',
+                            booking.status === st
+                              ? 'cursor-default border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
+                              : 'border-white/15 bg-[#181818] text-neutral-300 hover:border-[#FACC15]/60 hover:text-white'
+                          )}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Bottom Promo Ad Banner matching mockup */}
+        <PromoAdBanner className="mt-6" />
+      </div>
+
+      {/* Dark Booking Details Modal */}
       <Modal
         open={Boolean(detailBooking)}
         onClose={() => setDetailBooking(null)}
         title={`Booking ${detailBooking ? shortBookingId(detailBooking.id) : ''}`}
         subtitle={detailBooking?.salons?.name}
+        theme="dark"
       >
         {detailBooking && (
-          <div className="space-y-4 text-sm">
-            <div className="flex items-center justify-between">
-              <Badge variant={statusBadgeVariant(detailBooking.status)}>
+          <div className="space-y-4 text-sm text-neutral-200">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider',
+                  detailBooking.status === 'confirmed' && 'bg-[#22C55E] text-[#0A0A0A]',
+                  (detailBooking.status === 'pending' || detailBooking.status === 'pending_payment') &&
+                    'border border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FACC15]',
+                  detailBooking.status === 'completed' && 'border border-white/20 bg-white/10 text-white',
+                  detailBooking.status === 'cancelled' && 'border border-[#DC2626]/40 bg-[#DC2626]/20 text-[#FCA5A5]'
+                )}
+              >
                 {detailBooking.status.replace('_', ' ')}
-              </Badge>
-              <span className="font-mono text-xs text-[#525252]">
-                {detailBooking.total_duration_minutes} mins session
+              </span>
+              <span className="rounded-lg border border-[#FACC15]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#FACC15]">
+                OTP: {bookingOtpCode(detailBooking.id)}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#0A0A0A]/15 bg-[#F7F7F5] p-3.5 text-xs space-y-1">
-                <div className="font-bold uppercase tracking-wider text-[#0A0A0A]">Appointment</div>
-                <div>{formatBookingDate(detailBooking.booking_date, true)} at {formatTime(detailBooking.booking_time)}</div>
-                <div>Barber: <strong>{detailBooking.barbers?.name || 'Any Available'}</strong></div>
-                <div>Address: {detailBooking.salons?.address}, {detailBooking.salons?.city}</div>
+              <div className="space-y-1 rounded-xl border border-white/10 bg-[#1A1A1A] p-3.5 text-xs">
+                <div className="font-bold uppercase tracking-wider text-[#FACC15]">Appointment</div>
+                <div className="text-white">
+                  {formatBookingDate(detailBooking.booking_date, true)} at {formatTime(detailBooking.booking_time)}
+                </div>
+                <div>
+                  Barber: <strong className="text-white">{detailBooking.barbers?.name || 'Any Available'}</strong>
+                </div>
+                <div className="text-neutral-400">
+                  {detailBooking.salons?.address}, {detailBooking.salons?.city}
+                </div>
               </div>
-              <div className="rounded-xl border border-[#0A0A0A]/15 bg-[#F7F7F5] p-3.5 text-xs space-y-1">
-                <div className="font-bold uppercase tracking-wider text-[#0A0A0A]">Client</div>
-                <div><strong>{detailBooking.customer_name}</strong></div>
-                <div className="flex items-center gap-1"><Phone className="h-3 w-3" /> {detailBooking.customer_phone}</div>
-                {detailBooking.customer_email && <div>{detailBooking.customer_email}</div>}
+              <div className="space-y-1 rounded-xl border border-white/10 bg-[#1A1A1A] p-3.5 text-xs">
+                <div className="font-bold uppercase tracking-wider text-[#FACC15]">Client</div>
+                <div>
+                  <strong className="text-white">{detailBooking.customer_name}</strong>
+                </div>
+                <div className="flex items-center gap-1 text-neutral-300">
+                  <Phone className="h-3 w-3" /> {detailBooking.customer_phone}
+                </div>
+                {detailBooking.customer_email && (
+                  <div className="break-all text-neutral-400">{detailBooking.customer_email}</div>
+                )}
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border-[1.5px] border-[#0A0A0A]">
+            <div className="overflow-hidden rounded-xl border border-white/15">
               {(detailBooking.booking_services ?? []).map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between border-b border-[#0A0A0A]/10 bg-white px-4 py-2.5 text-xs last:border-b-0">
-                  <span className="font-semibold text-[#0A0A0A]">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between border-b border-white/10 bg-[#181818] px-4 py-2.5 text-xs last:border-b-0"
+                >
+                  <span className="font-semibold text-white">
                     {item.salon_services?.service_name || item.service_name_snapshot || 'Service'}
                   </span>
-                  <span className="font-mono font-bold">{formatINR(item.price)}</span>
+                  <span className="font-mono font-bold text-neutral-200">{formatINR(item.price)}</span>
                 </div>
               ))}
-              <div className="flex items-center justify-between bg-[#0A0A0A] px-4 py-3 text-sm font-bold text-white">
+              <div className="flex items-center justify-between bg-[#FACC15] px-4 py-3 text-sm font-bold text-[#0A0A0A]">
                 <span>Total Amount</span>
-                <span className="font-mono text-[#FACC15]">{formatINR(detailBooking.total_amount)}</span>
+                <span className="font-mono">{formatINR(detailBooking.total_amount)}</span>
               </div>
             </div>
 
             {detailBooking.token_utr && (
-              <div className="rounded-xl border border-[#0A0A0A] bg-[#FEF9C3] px-4 py-2.5 text-xs">
-                <strong>Token Paid:</strong> {formatINR(detailBooking.token_amount)} · <strong>UTR:</strong>{' '}
-                <span className="font-mono font-bold">{detailBooking.token_utr}</span>
+              <div className="rounded-xl border border-[#FACC15]/35 bg-[#1B170C] px-4 py-2.5 text-xs text-neutral-200">
+                <strong className="text-[#FACC15]">Token Paid:</strong> {formatINR(detailBooking.token_amount)} ·{' '}
+                <strong className="text-[#FACC15]">UTR:</strong>{' '}
+                <span className="font-mono font-bold text-white">{detailBooking.token_utr}</span>
               </div>
             )}
 
             {detailBooking.special_instructions && (
-              <div className="rounded-xl border border-[#0A0A0A]/15 bg-[#F7F7F5] px-4 py-3 text-xs text-[#404040]">
-                <strong className="text-[#0A0A0A]">Notes:</strong> {detailBooking.special_instructions}
+              <div className="rounded-xl border border-white/10 bg-[#1A1A1A] px-4 py-3 text-xs text-neutral-300">
+                <strong className="text-white">Notes:</strong> {detailBooking.special_instructions}
               </div>
             )}
           </div>
         )}
       </Modal>
 
-      {/* Confirm Status Change Modal */}
+      {/* Dark Confirm Status Change Modal */}
       <Modal
         open={Boolean(pendingAction)}
         onClose={() => setPendingAction(null)}
         title="Confirm status change"
+        theme="dark"
         maxWidth="max-w-md"
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setPendingAction(null)}>
+            <Button type="button" variant="yellow-outline" onClick={() => setPendingAction(null)}>
               Keep As Is
             </Button>
-            <Button variant="primary" loading={updating} onClick={confirmStatusUpdate}>
+            <Button type="button" variant="primary" loading={updating} onClick={confirmStatusUpdate}>
               Confirm Update
             </Button>
           </div>
         }
       >
-        <p className="text-sm text-[#404040]">
+        <p className="text-sm text-neutral-300">
           Update booking{' '}
-          <strong className="font-mono text-[#0A0A0A]">
+          <strong className="font-mono text-[#FACC15]">
             {pendingAction ? shortBookingId(pendingAction.booking.id) : ''}
           </strong>{' '}
-          to <strong className="uppercase text-[#0A0A0A]">{pendingAction?.status}</strong>?
+          to <strong className="uppercase text-white">{pendingAction?.status}</strong>?
         </p>
       </Modal>
     </div>
