@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
             onTestNotification = {
               SevaMessagingService.showBrandNotification(
                 this@MainActivity,
-                "Proo Cut Alert",
+                "Gloomi Alert",
                 "Push notifications are working on your Android phone!",
                 "/bookings"
               )
@@ -265,7 +265,7 @@ class MainActivity : ComponentActivity() {
     fun showLocalNotification(title: String, body: String, route: String?) {
       SevaMessagingService.showBrandNotification(
         this@MainActivity,
-        title.ifBlank { "Proo Cut" },
+        title.ifBlank { "Gloomi" },
         body.ifBlank { "Notification test successful!" },
         route?.ifBlank { "/bookings" } ?: "/bookings"
       )
@@ -320,7 +320,7 @@ class MainActivity : ComponentActivity() {
           horizontalAlignment = Alignment.CenterHorizontally
         ) {
           Text(
-            text = "Proo Cut",
+            text = "Gloomi",
             color = BrandYellow,
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold
@@ -376,7 +376,7 @@ class MainActivity : ComponentActivity() {
                 loadWithOverviewMode = true
                 useWideViewPort = true
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                userAgentString = "$userAgentString ProoCutAndroid/${BuildConfig.VERSION_NAME}"
+                userAgentString = "$userAgentString GloomiAndroid/${BuildConfig.VERSION_NAME}"
               }
 
               addJavascriptInterface(SevaJsBridge(), "SevaAndroid")
@@ -480,7 +480,7 @@ private fun ServerSetupScreen(
 
     Spacer(modifier = Modifier.height(16.dp))
     Text(
-      text = "Proo Cut",
+      text = "Gloomi",
       color = Color.White,
       fontSize = 34.sp,
       fontWeight = FontWeight.ExtraBold
@@ -520,7 +520,7 @@ private fun ServerSetupScreen(
       shape = RoundedCornerShape(14.dp),
       colors = ButtonDefaults.buttonColors(containerColor = BrandYellow, contentColor = BrandBlack)
     ) {
-      Text("Launch Proo Cut", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+      Text("Launch Gloomi", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
     }
 
     Spacer(modifier = Modifier.height(24.dp))

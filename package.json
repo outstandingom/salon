@@ -2,7 +2,7 @@
   "name": "sevaontime-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Proo Cut — Salon discovery & booking platform built with React, Next.js, TypeScript, Node.js, Tailwind CSS, and Supabase (Vercel-ready).",
+  "description": "Gloomi — Salon discovery & booking platform built with React, Next.js, TypeScript, Node.js, Tailwind CSS, and Supabase.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

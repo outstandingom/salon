@@ -276,7 +276,7 @@ function RegisterForm() {
               className="mt-0.5 h-4 w-4 accent-[#0A0A0A]"
             />
             <span>
-              I agree to the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong> for Proo Cut.
+              I agree to the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong> for Gloomi.
             </span>
           </label>
 

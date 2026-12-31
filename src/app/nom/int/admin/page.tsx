@@ -332,7 +332,7 @@ export default function AdminDashboardPage() {
         <EmptyState
           icon={<ShieldAlert className="h-6 w-6" />}
           title="Admin Sign-In Required"
-          description="This internal Proo Cut console is restricted to administrator accounts."
+          description="This internal Gloomi console is restricted to administrator accounts."
           action={
             <Link href="/login">
               <Button variant="primary">Sign In as Admin</Button>
@@ -353,7 +353,7 @@ export default function AdminDashboardPage() {
           description={`Signed in as ${authUser.email} (role: ${appUser?.role ?? 'customer'}). Only accounts with role = 'admin' can open /nom/int/admin.`}
           action={
             <Link href="/">
-              <Button variant="dark">Back to Proo Cut</Button>
+              <Button variant="dark">Back to Gloomi</Button>
             </Link>
           }
         />
@@ -376,7 +376,7 @@ export default function AdminDashboardPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0A0A0A]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Proo Cut Internal Admin
+            Gloomi Internal Admin
           </span>
           <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             Command <span className="text-[#FACC15]">Console</span>
@@ -765,7 +765,7 @@ export default function AdminDashboardPage() {
                 Send Firebase Push Notification
               </h2>
               <p className="mt-1 text-xs text-[#525252]">
-                Deliver real-time alerts to the <strong>Proo Cut</strong> Android app via FCM HTTP v1.
+                Deliver real-time alerts to the <strong>Gloomi</strong> Android app via FCM HTTP v1.
               </p>
 
               {!stats?.fcmConfigured && (
@@ -801,7 +801,7 @@ export default function AdminDashboardPage() {
                   <Label htmlFor="push-body" required>Message Body</Label>
                   <Textarea
                     id="push-body"
-                    placeholder="e.g. Get 20% off haircuts today at Proo Cut partner salons."
+                    placeholder="e.g. Get 20% off haircuts today at Gloomi partner salons."
                     value={pushBody}
                     onChange={(e) => setPushBody(e.target.value)}
                   />
@@ -833,7 +833,7 @@ export default function AdminDashboardPage() {
               </div>
               <p className="text-xs leading-relaxed text-neutral-300">
                 Android phones automatically register their FCM token here as soon as a user logs in inside the{' '}
-                <strong>Proo Cut</strong> app.
+                <strong>Gloomi</strong> app.
               </p>
               <div className="rounded-xl border border-[#262626] bg-[#141414] p-3.5 text-xs space-y-1.5">
                 <div className="flex justify-between">

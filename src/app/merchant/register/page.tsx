@@ -58,7 +58,7 @@ export default function MerchantRegisterPage() {
     }
   }, [appUser, authUser]);
 
-  const platformUpi = process.env.NEXT_PUBLIC_PLATFORM_UPI_ID || 'proocut@upi';
+  const platformUpi = process.env.NEXT_PUBLIC_PLATFORM_UPI_ID || 'gloomi@upi';
   const regFee = Number(process.env.NEXT_PUBLIC_MERCHANT_REG_FEE || 199);
 
   const captureLocation = () => {
@@ -382,7 +382,7 @@ export default function MerchantRegisterPage() {
 
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#0A0A0A]/20 bg-[#F7F7F5] p-3.5 text-xs text-[#404040]">
               <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A0A0A]" />
-              <span>I confirm that the salon details above are accurate and agree to the Proo Cut Partner Terms.</span>
+              <span>I confirm that the salon details above are accurate and agree to the Gloomi Partner Terms.</span>
             </label>
 
             <Button type="submit" variant="primary" size="lg" fullWidth loading={submitting}>

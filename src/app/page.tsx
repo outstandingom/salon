@@ -208,7 +208,7 @@ export default function DiscoverPage() {
             title={salons.length === 0 ? 'No salons registered yet' : 'No matching salons found'}
             description={
               salons.length === 0
-                ? 'Be the first salon owner on Proo Cut! Connect Supabase, register a Salon / Merchant account, and publish your studio.'
+                ? 'Be the first salon owner on Gloomi! Connect Supabase, register a Salon / Merchant account, and publish your studio.'
                 : 'Try clearing your search term, changing the city, or turning off the Open Now filter.'
             }
             action={

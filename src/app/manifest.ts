@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Proo Cut — Salon Booking & Studio',
-    short_name: 'Proo Cut',
+    name: 'Gloomi — Salon Booking & Studio',
+    short_name: 'Gloomi',
     description: 'Discover nearby salons, pick your barber, and book appointments instantly.',
     start_url: '/',
     display: 'standalone',

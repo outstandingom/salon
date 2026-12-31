@@ -26,7 +26,7 @@ export function BrandLogo({ inverted = false, size = 'md' }: { inverted?: boolea
         <Scissors className={iconCls} strokeWidth={2.4} />
       </span>
       <span className={cn('font-display font-bold tracking-tight leading-none', textCls, inverted ? 'text-white' : 'text-[#0A0A0A]')}>
-        Proo<span className="text-[#FACC15]"> Cut</span>
+        Gloo<span className="text-[#FACC15]">mi</span>
       </span>
     </span>
   );

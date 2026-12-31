@@ -129,7 +129,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-xs text-neutral-500">© {new Date().getFullYear()} Proo Cut. Precision salon booking.</p>
+        <p className="text-xs text-neutral-500">© {new Date().getFullYear()} Gloomi. Precision salon booking.</p>
       </div>
 
       {/* Right Login Card */}
@@ -226,7 +226,7 @@ export default function LoginPage() {
             </Button>
 
             <div className="mt-6 text-center text-sm text-[#525252]">
-              New to Proo Cut?{' '}
+              New to Gloomi?{' '}
               <Link href="/register" className="font-bold text-[#0A0A0A] underline decoration-[#FACC15] decoration-2 underline-offset-2">
                 Create account
               </Link>

@@ -26,7 +26,7 @@ class SevaMessagingService : FirebaseMessagingService() {
 
   override fun onMessageReceived(message: RemoteMessage) {
     super.onMessageReceived(message)
-    val title = message.notification?.title ?: message.data["title"] ?: "Proo Cut"
+    val title = message.notification?.title ?: message.data["title"] ?: "Gloomi"
     val body = message.notification?.body ?: message.data["body"] ?: "You have a new booking update."
     val route = message.data["route"] ?: "/bookings"
     showBrandNotification(applicationContext, title, body, route)

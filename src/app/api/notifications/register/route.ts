@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       user_id: appUser.id,
       token: parsed.token,
       platform: parsed.platform,
-      device_label: parsed.device_label ?? 'Proo Cut Android',
+      device_label: parsed.device_label ?? 'Gloomi Android',
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'token' }

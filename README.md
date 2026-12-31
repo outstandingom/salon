@@ -1,4 +1,4 @@
-# Proo Cut — Salon Booking & Studio (React · Next.js · TypeScript · Node.js)
+# Gloomi — Salon Booking & Studio (React · Next.js · TypeScript · Node.js)
 
 A clean **yellow & black** responsive web & mobile-ready salon booking platform converted from [`outstandingom/not.github.io`](https://github.com/outstandingom/not.github.io) to **Next.js (App Router) + React 19 + TypeScript + Node.js API Routes + Tailwind CSS v4 + Supabase**, ready for one-click **Vercel** deployment.
 
@@ -33,7 +33,7 @@ Copy `.env.example` to `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_PLATFORM_UPI_ID=proocut@upi
+NEXT_PUBLIC_PLATFORM_UPI_ID=gloomi@upi
 NEXT_PUBLIC_MERCHANT_REG_FEE=199
 ```
 
