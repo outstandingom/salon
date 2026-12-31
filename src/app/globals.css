@@ -1,17 +1,40 @@
 @import "tailwindcss";
 
+:root {
+  --gloomi-bg: #0b0b0c;
+  --gloomi-surface: #16161a;
+  --gloomi-surface-hover: #1e1e24;
+  --gloomi-border: #27272a;
+  --gloomi-accent: #f5c400;
+  --gloomi-accent-hover: #e0b200;
+  --gloomi-text: #ffffff;
+  --gloomi-muted: #9ca3af;
+  --gloomi-success: #22c55e;
+  --gloomi-danger: #ef4444;
+}
+
 @theme inline {
-  --color-brand-yellow: #facc15;
-  --color-brand-yellow-hover: #eab308;
-  --color-brand-yellow-soft: #fef9c3;
-  --color-brand-yellow-muted: #fef08a;
-  --color-brand-black: #0a0a0a;
-  --color-brand-ink: #111111;
-  --color-brand-surface: #f7f7f5;
-  --color-brand-border: #e5e5e0;
+  --color-gloomi-bg: var(--gloomi-bg);
+  --color-gloomi-surface: var(--gloomi-surface);
+  --color-gloomi-surface-hover: var(--gloomi-surface-hover);
+  --color-gloomi-border: var(--gloomi-border);
+  --color-gloomi-accent: var(--gloomi-accent);
+  --color-gloomi-accent-hover: var(--gloomi-accent-hover);
+  --color-gloomi-text: var(--gloomi-text);
+  --color-gloomi-muted: var(--gloomi-muted);
+  --color-gloomi-success: var(--gloomi-success);
+
+  --color-brand-yellow: #f5c400;
+  --color-brand-yellow-hover: #e0b200;
+  --color-brand-yellow-soft: rgba(245, 196, 0, 0.14);
+  --color-brand-yellow-muted: #f5c400;
+  --color-brand-black: #0b0b0c;
+  --color-brand-ink: #16161a;
+  --color-brand-surface: #16161a;
+  --color-brand-border: #27272a;
 
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -21,31 +44,95 @@
 
 html,
 body {
-  background-color: #f7f7f5;
-  color: #0a0a0a;
+  background-color: var(--gloomi-bg);
+  color: var(--gloomi-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  color-scheme: dark;
 }
 
-/* Sharp precision scrollbars */
+/* 3-tier responsive typography scale */
+.type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 124px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.8vw, 30px);
+  line-height: 1.45;
+}
+
+.type-label {
+  font-family: var(--font-sans);
+  font-size: clamp(0.8rem, 1.4vw, 26px);
+  line-height: 1.25;
+}
+
+/* Tactile micro-interactions for every button, pill, card, and nav item */
+.gloomi-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.gloomi-interactive:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.gloomi-interactive:active:not(:disabled) {
+  transform: scale(0.98) translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gloomi-interactive,
+  .animate-marquee {
+    transition: none !important;
+    animation: none !important;
+  }
+  .gloomi-interactive:hover:not(:disabled),
+  .gloomi-interactive:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Dark matte scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1ed;
+  background: var(--gloomi-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0a0a0a;
+  background: var(--gloomi-border);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: var(--gloomi-accent);
+}
+
+/* Hide scrollbars cleanly on horizontal chip carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Marquee animation */
@@ -73,62 +160,51 @@ body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Hide scrollbars cleanly on horizontal chip carousels */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Leaflet overrides to match Yellow & Black UI */
+/* Leaflet dark obsidian overrides */
 .leaflet-container {
   font-family: var(--font-sans) !important;
+  background: var(--gloomi-bg) !important;
   z-index: 10;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 14px !important;
-  border: 1.5px solid #0a0a0a !important;
-  box-shadow: 4px 4px 0px #0a0a0a !important;
+  background: var(--gloomi-surface) !important;
+  color: var(--gloomi-text) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--gloomi-border) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 196, 0, 0.2) !important;
   padding: 0 !important;
   overflow: hidden;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  width: 240px !important;
+  width: 248px !important;
 }
 
 .leaflet-popup-tip {
-  background: #0a0a0a !important;
+  background: var(--gloomi-surface) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #9ca3af !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #f5c400 !important;
 }
 
 .user-location-dot {
   width: 18px;
   height: 18px;
-  background: #facc15;
-  border: 3px solid #0a0a0a;
+  background: var(--gloomi-accent);
+  border: 3px solid var(--gloomi-bg);
   border-radius: 9999px;
-  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.35);
+  box-shadow: 0 0 0 6px rgba(245, 196, 0, 0.3);
 }
 
 /* Focus rings */
 :focus-visible {
-  outline: 2px solid #0a0a0a;
+  outline: 2px solid var(--gloomi-accent);
   outline-offset: 2px;
-}
-
-/* Subtle brutal-precision card shadow helper */
-.shadow-precision {
-  box-shadow: 4px 4px 0px #0a0a0a;
-}
-
-.shadow-precision-sm {
-  box-shadow: 2.5px 2.5px 0px #0a0a0a;
-}
-
-.shadow-precision-yellow {
-  box-shadow: 4px 4px 0px #facc15;
 }

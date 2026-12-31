@@ -203,14 +203,14 @@ export default function MerchantRegisterPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mb-6 rounded-3xl border-2 border-[#0A0A0A] bg-[#0A0A0A] p-6 text-white">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0A0A0A]">
+      <div className="mb-6 rounded-3xl border border-[#27272A] bg-[#0B0B0C] p-6 text-white">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C400] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0B0B0C]">
           Partner Onboarding
         </span>
         <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
-          Register your <span className="text-[#FACC15]">Salon Studio</span>
+          Register your <span className="text-[#F5C400]">Salon Studio</span>
         </h1>
-        <p className="mt-1 text-sm text-neutral-300">
+        <p className="mt-1 text-sm text-[#9CA3AF]">
           Add your details, GPS pin, hours, UPI ID, and initial service menu to start accepting bookings.
         </p>
       </div>
@@ -219,8 +219,8 @@ export default function MerchantRegisterPage() {
         {/* Salon Identity */}
         <Card>
           <CardBody className="space-y-4">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-              <Store className="h-5 w-5 text-[#CA8A04]" /> 1. Salon Details
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+              <Store className="h-5 w-5 text-[#F5C400]" /> 1. Salon Details
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -251,7 +251,7 @@ export default function MerchantRegisterPage() {
               </div>
             </div>
             {imageUrl && (
-              <img src={imageUrl} alt="Salon preview" className="h-40 w-full rounded-xl border-[1.5px] border-[#0A0A0A] object-cover" />
+              <img src={imageUrl} alt="Salon preview" className="h-40 w-full rounded-xl border border-[#27272A] object-cover" />
             )}
           </CardBody>
         </Card>
@@ -260,8 +260,8 @@ export default function MerchantRegisterPage() {
         <Card>
           <CardBody className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-                <MapPin className="h-5 w-5 text-[#CA8A04]" /> 2. Map Coordinates
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+                <MapPin className="h-5 w-5 text-[#F5C400]" /> 2. Map Coordinates
               </h2>
               <Button type="button" variant="primary" size="sm" loading={locating} onClick={captureLocation}>
                 <Crosshair className="h-4 w-4" />
@@ -269,11 +269,11 @@ export default function MerchantRegisterPage() {
               </Button>
             </div>
             {coords ? (
-              <div className="rounded-xl border border-[#0A0A0A] bg-[#FEF9C3] px-4 py-3 font-mono text-xs font-bold text-[#0A0A0A]">
+              <div className="rounded-xl border border-[#F5C400]/40 bg-[#F5C400]/15 px-4 py-3 font-mono text-xs font-bold text-[#F5C400]">
                 Lat: {coords.lat.toFixed(6)} · Lng: {coords.lng.toFixed(6)}
               </div>
             ) : (
-              <p className="text-xs text-[#525252]">
+              <p className="text-xs text-[#9CA3AF]">
                 Capturing GPS lets customers discover your salon on the Nearby Map sorted by distance.
               </p>
             )}
@@ -283,8 +283,8 @@ export default function MerchantRegisterPage() {
         {/* Contact & Hours */}
         <Card>
           <CardBody className="space-y-4">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-              <Clock className="h-5 w-5 text-[#CA8A04]" /> 3. Contact &amp; Hours
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+              <Clock className="h-5 w-5 text-[#F5C400]" /> 3. Contact &amp; Hours
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
@@ -309,8 +309,8 @@ export default function MerchantRegisterPage() {
                 <Label htmlFor="t-close" required>Closing Time</Label>
                 <Input id="t-close" type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} />
               </div>
-              <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-[#0A0A0A]/25 bg-[#F7F7F5] px-3.5 text-xs font-bold text-[#0A0A0A]">
-                <input type="checkbox" checked={closedOnSunday} onChange={(e) => setClosedOnSunday(e.target.checked)} className="h-4 w-4 accent-[#0A0A0A]" />
+              <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#27272A] bg-[#0B0B0C] px-3.5 text-xs font-bold text-white">
+                <input type="checkbox" checked={closedOnSunday} onChange={(e) => setClosedOnSunday(e.target.checked)} className="h-4 w-4 accent-[#F5C400]" />
                 Closed on Sundays
               </label>
             </div>
@@ -320,7 +320,7 @@ export default function MerchantRegisterPage() {
         {/* Initial Services */}
         <Card>
           <CardBody className="space-y-4">
-            <h2 className="font-display text-lg font-bold text-[#0A0A0A]">4. Initial Services Menu *</h2>
+            <h2 className="font-display text-lg font-bold text-white">4. Initial Services Menu *</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
               <div className="sm:col-span-5">
                 <Input placeholder="Service name (e.g. Classic Haircut)" value={svcName} onChange={(e) => setSvcName(e.target.value)} />
@@ -339,12 +339,12 @@ export default function MerchantRegisterPage() {
             </div>
 
             {services.length > 0 && (
-              <div className="divide-y divide-[#0A0A0A]/10 overflow-hidden rounded-xl border-[1.5px] border-[#0A0A0A]">
+              <div className="divide-y divide-[#27272A] overflow-hidden rounded-xl border border-[#27272A]">
                 {services.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between bg-[#FEFCE8] px-4 py-2.5 text-sm">
+                  <div key={s.id} className="flex items-center justify-between bg-[#1E1E24] px-4 py-2.5 text-sm">
                     <div>
-                      <span className="font-bold text-[#0A0A0A]">{s.name}</span>
-                      <span className="ml-2 text-xs text-[#525252]">
+                      <span className="font-bold text-white">{s.name}</span>
+                      <span className="ml-2 text-xs text-[#9CA3AF]">
                         {formatINR(s.price)} · {s.estimated_time_minutes} mins
                       </span>
                     </div>
@@ -352,7 +352,7 @@ export default function MerchantRegisterPage() {
                       type="button"
                       onClick={() => setServices((prev) => prev.filter((item) => item.id !== s.id))}
                       aria-label={`Remove ${s.name}`}
-                      className="text-[#DC2626] hover:opacity-70 cursor-pointer"
+                      className="text-[#EF4444] hover:opacity-75 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -366,8 +366,8 @@ export default function MerchantRegisterPage() {
         {/* UPI & Fee */}
         <Card>
           <CardBody className="space-y-4">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-              <QrCode className="h-5 w-5 text-[#CA8A04]" /> 5. Payout UPI &amp; Verification
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+              <QrCode className="h-5 w-5 text-[#F5C400]" /> 5. Payout UPI &amp; Verification
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -380,8 +380,8 @@ export default function MerchantRegisterPage() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#0A0A0A]/20 bg-[#F7F7F5] p-3.5 text-xs text-[#404040]">
-              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A0A0A]" />
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#27272A] bg-[#0B0B0C] p-3.5 text-xs text-[#D1D5DB]">
+              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#F5C400]" />
               <span>I confirm that the salon details above are accurate and agree to the Gloomi Partner Terms.</span>
             </label>
 

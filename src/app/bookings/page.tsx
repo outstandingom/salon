@@ -74,6 +74,7 @@ export default function BookingsPage() {
   const [bookings, setBookings] = React.useState<Booking[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [refreshing, setRefreshing] = React.useState(false);
+  const [refreshedFeedback, setRefreshedFeedback] = React.useState(false);
   const hasLoadedRef = React.useRef(false);
 
   const [detailBooking, setDetailBooking] = React.useState<Booking | null>(null);
@@ -131,6 +132,10 @@ export default function BookingsPage() {
         if (error) throw error;
         setBookings((data as Booking[]) ?? []);
         hasLoadedRef.current = true;
+        if (silent) {
+          setRefreshedFeedback(true);
+          window.setTimeout(() => setRefreshedFeedback(false), 1400);
+        }
       } catch (err) {
         toast(err instanceof Error ? err.message : 'Failed to load bookings', 'error');
       } finally {
@@ -199,9 +204,9 @@ export default function BookingsPage() {
 
   if (!authLoading && !authUser) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] px-4 py-14 text-white">
-        <div className="mx-auto max-w-md rounded-3xl border border-dashed border-white/20 bg-[#121212] px-6 py-12 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FACC15]/45 bg-[#FACC15]/10 text-[#FACC15]">
+      <div className="min-h-screen bg-[#0B0B0C] px-4 py-14 text-white">
+        <div className="mx-auto max-w-md rounded-3xl border border-dashed border-[#27272A] bg-[#16161A] px-6 py-12 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F5C400]/45 bg-[#F5C400]/10 text-[#F5C400]">
             <CalendarCheck className="h-6 w-6" />
           </div>
           <h2 className="font-display text-xl font-bold text-white">Sign in to view your bookings</h2>
@@ -226,11 +231,11 @@ export default function BookingsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
+    <div className="min-h-screen bg-[#0B0B0C] text-white">
       <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6 lg:max-w-5xl">
         {/* Top Dark Header Card */}
-        <div className="mb-5 rounded-3xl border border-white/10 bg-[#121212] p-5 sm:p-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/45 bg-[#FACC15]/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FACC15] shadow-[0_0_18px_rgba(250,204,21,0.16)]">
+        <div className="mb-5 rounded-3xl border border-[#27272A] bg-[#16161A] p-5 sm:p-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C400]/45 bg-[#F5C400]/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5C400] shadow-[0_0_18px_rgba(245,196,0,0.16)]">
             <Sparkles className="h-3.5 w-3.5" />
             {viewMode === 'owner' ? 'Salon Owner View' : 'Customer View'}
           </span>
@@ -243,20 +248,34 @@ export default function BookingsPage() {
             <button
               type="button"
               onClick={() => void loadBookings(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#FACC15]/55 bg-[#181818] px-4 py-2 text-xs font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
+              className={cn(
+                'gloomi-interactive inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold cursor-pointer',
+                refreshedFeedback
+                  ? 'border-[#22C55E] bg-[#22C55E] text-[#0B0B0C]'
+                  : 'border-[#F5C400]/55 bg-[#16161A] text-[#F5C400] hover:bg-[#F5C400] hover:text-[#0B0B0C]'
+              )}
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
-              Refresh
+              {refreshedFeedback ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  Refreshed
+                </>
+              ) : (
+                <>
+                  <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
+                  Refresh
+                </>
+              )}
             </button>
 
             {partner && (
-              <div className="flex rounded-xl border border-white/15 bg-[#181818] p-1">
+              <div className="flex rounded-xl border border-[#27272A] bg-[#16161A] p-1">
                 <button
                   type="button"
                   onClick={() => setViewMode('customer')}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
-                    viewMode === 'customer' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
+                    'gloomi-interactive inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer',
+                    viewMode === 'customer' ? 'bg-[#F5C400] text-[#0B0B0C]' : 'text-[#9CA3AF] hover:text-white'
                   )}
                 >
                   <User className="h-3.5 w-3.5" /> Customer
@@ -265,8 +284,8 @@ export default function BookingsPage() {
                   type="button"
                   onClick={() => setViewMode('owner')}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
-                    viewMode === 'owner' ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300'
+                    'gloomi-interactive inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer',
+                    viewMode === 'owner' ? 'bg-[#F5C400] text-[#0B0B0C]' : 'text-[#9CA3AF] hover:text-white'
                   )}
                 >
                   <Store className="h-3.5 w-3.5" /> Salon
@@ -286,10 +305,10 @@ export default function BookingsPage() {
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  'rounded-full border px-4 py-2 text-xs transition cursor-pointer',
+                  'gloomi-interactive rounded-full border px-4 py-2 text-xs cursor-pointer',
                   active
-                    ? 'border-[#FACC15] bg-[#FACC15] font-bold text-[#0A0A0A]'
-                    : 'border-white/15 bg-[#141414] font-semibold text-neutral-200 hover:border-white/35'
+                    ? 'border-[#F5C400] bg-[#F5C400] font-bold text-[#0B0B0C] shadow-[0_0_16px_rgba(245,196,0,0.22)]'
+                    : 'border-[#27272A] bg-[#16161A] font-semibold text-white hover:border-[#F5C400]/50'
                 )}
               >
                 {t.label}
@@ -301,12 +320,12 @@ export default function BookingsPage() {
         {/* Bookings List */}
         {loading ? (
           <div className="space-y-4">
-            <div className="h-60 animate-pulse rounded-3xl border border-white/10 bg-[#141414]" />
-            <div className="h-60 animate-pulse rounded-3xl border border-white/10 bg-[#141414]" />
+            <div className="h-60 animate-pulse rounded-3xl border border-[#27272A] bg-[#16161A]" />
+            <div className="h-60 animate-pulse rounded-3xl border border-[#27272A] bg-[#16161A]" />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/20 bg-[#141414] px-6 py-12 text-center">
-            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15]">
+          <div className="rounded-3xl border border-dashed border-[#27272A] bg-[#16161A] px-6 py-12 text-center">
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#F5C400]/40 bg-[#F5C400]/10 text-[#F5C400]">
               <Scissors className="h-5 w-5" />
             </div>
             <h3 className="font-display text-lg font-bold text-white">
@@ -346,8 +365,8 @@ export default function BookingsPage() {
                   className={cn(
                     'rounded-3xl border p-4 sm:p-5',
                     isUpcomingCard
-                      ? 'border-[#FACC15]/35 bg-gradient-to-b from-[#17150F] via-[#131313] to-[#111111] shadow-[0_0_28px_rgba(250,204,21,0.08)]'
-                      : 'border-white/12 bg-[#141414]'
+                      ? 'border-[#F5C400]/35 bg-gradient-to-b from-[#17150F] via-[#131313] to-[#111111] shadow-[0_0_28px_rgba(245,196,0,0.08)]'
+                      : 'border-[#27272A] bg-[#16161A]'
                   )}
                 >
                   {/* Row 1: Status + OTP */}
@@ -355,20 +374,20 @@ export default function BookingsPage() {
                     <span
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider',
-                        booking.status === 'confirmed' && 'bg-[#22C55E] text-[#0A0A0A]',
+                        booking.status === 'confirmed' && 'bg-[#22C55E] text-[#0B0B0C]',
                         (booking.status === 'pending' || booking.status === 'pending_payment') &&
-                          'border border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FACC15]',
+                          'border border-[#F5C400]/45 bg-[#F5C400]/15 text-[#F5C400]',
                         booking.status === 'completed' &&
-                          'border border-white/20 bg-white/10 text-white',
+                          'border border-[#27272A] bg-white/10 text-white',
                         booking.status === 'cancelled' &&
-                          'border border-[#DC2626]/40 bg-[#DC2626]/20 text-[#FCA5A5]'
+                          'border border-[#EF4444]/40 bg-[#EF4444]/20 text-[#FCA5A5]'
                       )}
                     >
                       {booking.status === 'confirmed' && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                       {booking.status.replace('_', ' ')}
                     </span>
 
-                    <span className="rounded-lg border border-[#FACC15]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#FACC15]">
+                    <span className="rounded-lg border border-[#F5C400]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#F5C400]">
                       OTP: {bookingOtpCode(booking.id)}
                     </span>
                   </div>
@@ -378,14 +397,14 @@ export default function BookingsPage() {
                     <img
                       src={booking.salons?.image_url || DEFAULT_SALON_IMAGE}
                       alt={booking.salons?.name || 'Salon'}
-                      className="h-24 w-24 shrink-0 rounded-2xl border border-white/10 object-cover"
+                      className="h-24 w-24 shrink-0 rounded-2xl border border-[#27272A] object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate font-display text-lg font-bold leading-snug text-white">
                         {booking.salons?.name || 'Salon'}
                       </h2>
                       <p className="mt-0.5 truncate text-xs text-neutral-300 sm:text-sm">{subtitle}</p>
-                      <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#FACC15]">
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#F5C400]">
                         <Clock className="h-4 w-4 shrink-0" />
                         <span>
                           {formatRelativeBookingDate(booking.booking_date)}, {formatTime(booking.booking_time)}
@@ -403,8 +422,8 @@ export default function BookingsPage() {
                   </div>
 
                   {/* Row 3: UPI Token Summary Bar */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#FACC15]/30 bg-[#1D190F] px-3.5 py-2.5 text-xs">
-                    <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FACC15]">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C400]/30 bg-[#1D190F] px-3.5 py-2.5 text-xs">
+                    <span className="rounded-md bg-[#F5C400]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5C400]">
                       20%
                     </span>
                     <span className="text-neutral-200">
@@ -419,7 +438,7 @@ export default function BookingsPage() {
                       href={getMapsUrl(booking)}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#181818] text-sm font-semibold text-neutral-200 transition hover:border-[#FACC15]/60 hover:text-white"
+                      className="gloomi-interactive flex h-11 items-center justify-center gap-2 rounded-xl border border-[#27272A] bg-[#0B0B0C] text-sm font-semibold text-white hover:border-[#F5C400]/60 hover:text-[#F5C400]"
                     >
                       <MapPin className="h-4 w-4 text-neutral-400" />
                       Navigate
@@ -427,7 +446,7 @@ export default function BookingsPage() {
                     <button
                       type="button"
                       onClick={() => setDetailBooking(booking)}
-                      className="flex h-11 items-center justify-center rounded-xl bg-[#FACC15] text-sm font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] cursor-pointer"
+                      className="gloomi-interactive flex h-11 items-center justify-center rounded-xl bg-[#F5C400] text-sm font-bold text-[#0B0B0C] hover:bg-[#E0B200] hover:shadow-[0_0_20px_rgba(245,196,0,0.3)] cursor-pointer"
                     >
                       View Details
                     </button>
@@ -452,7 +471,7 @@ export default function BookingsPage() {
                       <button
                         type="button"
                         onClick={() => router.push('/')}
-                        className="text-xs font-bold text-[#FACC15] underline decoration-[#FACC15]/40 underline-offset-4 hover:text-[#FEF08A] cursor-pointer"
+                        className="text-xs font-bold text-[#F5C400] underline decoration-[#F5C400]/40 underline-offset-4 hover:text-[#FEF08A] cursor-pointer"
                       >
                         Book Again
                       </button>
@@ -460,7 +479,7 @@ export default function BookingsPage() {
                   )}
 
                   {viewMode === 'owner' && (
-                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#27272A] pt-3">
                       {(['pending', 'confirmed', 'completed', 'cancelled'] as const).map((st) => (
                         <button
                           key={st}
@@ -468,10 +487,10 @@ export default function BookingsPage() {
                           disabled={booking.status === st}
                           onClick={() => setPendingAction({ booking, status: st })}
                           className={cn(
-                            'rounded-lg border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer',
+                            'gloomi-interactive rounded-lg border px-2 py-1 text-[10px] font-bold uppercase tracking-wider cursor-pointer',
                             booking.status === st
-                              ? 'cursor-default border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
-                              : 'border-white/15 bg-[#181818] text-neutral-300 hover:border-[#FACC15]/60 hover:text-white'
+                              ? 'cursor-default border-[#F5C400] bg-[#F5C400] text-[#0B0B0C]'
+                              : 'border-[#27272A] bg-[#0B0B0C] text-[#9CA3AF] hover:border-[#F5C400]/60 hover:text-white'
                           )}
                         >
                           {st}
@@ -503,23 +522,23 @@ export default function BookingsPage() {
               <span
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider',
-                  detailBooking.status === 'confirmed' && 'bg-[#22C55E] text-[#0A0A0A]',
+                  detailBooking.status === 'confirmed' && 'bg-[#22C55E] text-[#0B0B0C]',
                   (detailBooking.status === 'pending' || detailBooking.status === 'pending_payment') &&
-                    'border border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FACC15]',
-                  detailBooking.status === 'completed' && 'border border-white/20 bg-white/10 text-white',
-                  detailBooking.status === 'cancelled' && 'border border-[#DC2626]/40 bg-[#DC2626]/20 text-[#FCA5A5]'
+                    'border border-[#F5C400]/45 bg-[#F5C400]/15 text-[#F5C400]',
+                  detailBooking.status === 'completed' && 'border border-[#27272A] bg-white/10 text-white',
+                  detailBooking.status === 'cancelled' && 'border border-[#EF4444]/40 bg-[#EF4444]/20 text-[#FCA5A5]'
                 )}
               >
                 {detailBooking.status.replace('_', ' ')}
               </span>
-              <span className="rounded-lg border border-[#FACC15]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#FACC15]">
+              <span className="rounded-lg border border-[#F5C400]/40 bg-[#1B1810] px-3 py-1 font-mono text-xs font-bold text-[#F5C400]">
                 OTP: {bookingOtpCode(detailBooking.id)}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1 rounded-xl border border-white/10 bg-[#1A1A1A] p-3.5 text-xs">
-                <div className="font-bold uppercase tracking-wider text-[#FACC15]">Appointment</div>
+              <div className="space-y-1 rounded-xl border border-[#27272A] bg-[#16161A] p-3.5 text-xs">
+                <div className="font-bold uppercase tracking-wider text-[#F5C400]">Appointment</div>
                 <div className="text-white">
                   {formatBookingDate(detailBooking.booking_date, true)} at {formatTime(detailBooking.booking_time)}
                 </div>
@@ -530,8 +549,8 @@ export default function BookingsPage() {
                   {detailBooking.salons?.address}, {detailBooking.salons?.city}
                 </div>
               </div>
-              <div className="space-y-1 rounded-xl border border-white/10 bg-[#1A1A1A] p-3.5 text-xs">
-                <div className="font-bold uppercase tracking-wider text-[#FACC15]">Client</div>
+              <div className="space-y-1 rounded-xl border border-[#27272A] bg-[#16161A] p-3.5 text-xs">
+                <div className="font-bold uppercase tracking-wider text-[#F5C400]">Client</div>
                 <div>
                   <strong className="text-white">{detailBooking.customer_name}</strong>
                 </div>
@@ -544,11 +563,11 @@ export default function BookingsPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-white/15">
+            <div className="overflow-hidden rounded-xl border border-[#27272A]">
               {(detailBooking.booking_services ?? []).map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between border-b border-white/10 bg-[#181818] px-4 py-2.5 text-xs last:border-b-0"
+                  className="flex items-center justify-between border-b border-[#27272A] bg-[#16161A] px-4 py-2.5 text-xs last:border-b-0"
                 >
                   <span className="font-semibold text-white">
                     {item.salon_services?.service_name || item.service_name_snapshot || 'Service'}
@@ -556,22 +575,22 @@ export default function BookingsPage() {
                   <span className="font-mono font-bold text-neutral-200">{formatINR(item.price)}</span>
                 </div>
               ))}
-              <div className="flex items-center justify-between bg-[#FACC15] px-4 py-3 text-sm font-bold text-[#0A0A0A]">
+              <div className="flex items-center justify-between bg-[#F5C400] px-4 py-3 text-sm font-bold text-[#0B0B0C]">
                 <span>Total Amount</span>
                 <span className="font-mono">{formatINR(detailBooking.total_amount)}</span>
               </div>
             </div>
 
             {detailBooking.token_utr && (
-              <div className="rounded-xl border border-[#FACC15]/35 bg-[#1B170C] px-4 py-2.5 text-xs text-neutral-200">
-                <strong className="text-[#FACC15]">Token Paid:</strong> {formatINR(detailBooking.token_amount)} ·{' '}
-                <strong className="text-[#FACC15]">UTR:</strong>{' '}
+              <div className="rounded-xl border border-[#F5C400]/35 bg-[#1B170C] px-4 py-2.5 text-xs text-neutral-200">
+                <strong className="text-[#F5C400]">Token Paid:</strong> {formatINR(detailBooking.token_amount)} ·{' '}
+                <strong className="text-[#F5C400]">UTR:</strong>{' '}
                 <span className="font-mono font-bold text-white">{detailBooking.token_utr}</span>
               </div>
             )}
 
             {detailBooking.special_instructions && (
-              <div className="rounded-xl border border-white/10 bg-[#1A1A1A] px-4 py-3 text-xs text-neutral-300">
+              <div className="rounded-xl border border-[#27272A] bg-[#16161A] px-4 py-3 text-xs text-neutral-300">
                 <strong className="text-white">Notes:</strong> {detailBooking.special_instructions}
               </div>
             )}
@@ -599,7 +618,7 @@ export default function BookingsPage() {
       >
         <p className="text-sm text-neutral-300">
           Update booking{' '}
-          <strong className="font-mono text-[#FACC15]">
+          <strong className="font-mono text-[#F5C400]">
             {pendingAction ? shortBookingId(pendingAction.booking.id) : ''}
           </strong>{' '}
           to <strong className="uppercase text-white">{pendingAction?.status}</strong>?

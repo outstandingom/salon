@@ -103,13 +103,13 @@ function RegisterForm() {
   if (needsVerify) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md rounded-3xl border-2 border-[#0A0A0A] bg-white p-8 text-center shadow-[5px_5px_0px_#0A0A0A]">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#0A0A0A] bg-[#FACC15]">
-            <CheckCircle2 className="h-7 w-7 text-[#0A0A0A]" />
+        <div className="w-full max-w-md rounded-3xl border border-[#27272A] bg-[#16161A] p-8 text-center shadow-[0_16px_48px_rgba(0,0,0,0.45)]">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F5C400] bg-[#F5C400]">
+            <CheckCircle2 className="h-7 w-7 text-[#0B0B0C]" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-[#0A0A0A]">Verify your email</h2>
-          <p className="mt-2 text-sm text-[#525252]">
-            We sent a confirmation link to <strong className="text-[#0A0A0A]">{email}</strong>. Once verified, sign in to{' '}
+          <h2 className="font-display text-2xl font-bold text-white">Verify your email</h2>
+          <p className="mt-2 text-sm text-[#9CA3AF]">
+            We sent a confirmation link to <strong className="text-white">{email}</strong>. Once verified, sign in to{' '}
             {accountType === 'merchant' ? 'finish registering your salon.' : 'start booking salons.'}
           </p>
           <div className="mt-6">
@@ -130,27 +130,27 @@ function RegisterForm() {
         <Link href="/">
           <BrandLogo />
         </Link>
-        <Link href="/login" className="text-xs font-bold underline decoration-[#FACC15] decoration-2 underline-offset-2">
+        <Link href="/login" className="text-xs font-bold underline decoration-[#F5C400] decoration-2 underline-offset-2">
           Already have an account?
         </Link>
       </div>
 
-      <div className="rounded-3xl border-2 border-[#0A0A0A] bg-white p-6 shadow-[5px_5px_0px_#0A0A0A] sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0A0A0A]">Create your account</h1>
-        <p className="mt-1 text-sm text-[#525252]">
+      <div className="rounded-3xl border border-[#27272A] bg-[#16161A] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.45)] sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-white">Create your account</h1>
+        <p className="mt-1 text-sm text-[#9CA3AF]">
           Register as a customer to book salons, or as a salon owner to list your studio.
         </p>
 
         {/* Role Switcher */}
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#F7F7F5] p-1.5">
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#27272A] bg-[#0B0B0C] p-1.5">
           <button
             type="button"
             onClick={() => setAccountType('customer')}
             className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
+              'gloomi-interactive flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
               accountType === 'customer'
-                ? 'bg-[#FACC15] text-[#0A0A0A] border-[1.5px] border-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]'
-                : 'text-[#525252] hover:text-[#0A0A0A]'
+                ? 'bg-[#F5C400] text-[#0B0B0C] border border-[#F5C400] shadow-[0_0_16px_rgba(245,196,0,0.2)]'
+                : 'text-[#9CA3AF] hover:text-white'
             )}
           >
             <User className="h-4 w-4" />
@@ -160,10 +160,10 @@ function RegisterForm() {
             type="button"
             onClick={() => setAccountType('merchant')}
             className={cn(
-              'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
+              'gloomi-interactive flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
               accountType === 'merchant'
-                ? 'bg-[#0A0A0A] text-[#FACC15] border-[1.5px] border-[#0A0A0A] shadow-[2px_2px_0px_#FACC15]'
-                : 'text-[#525252] hover:text-[#0A0A0A]'
+                ? 'bg-[#16161A] text-[#F5C400] border border-[#F5C400]/60 shadow-[0_0_16px_rgba(245,196,0,0.22)]'
+                : 'text-[#9CA3AF] hover:text-white'
             )}
           >
             <Store className="h-4 w-4" />
@@ -172,7 +172,7 @@ function RegisterForm() {
         </div>
 
         {formError && (
-          <div className="mt-4 rounded-xl border-[1.5px] border-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]">
+          <div className="mt-4 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/15 px-3.5 py-2.5 text-xs font-semibold text-[#FCA5A5]">
             {formError}
           </div>
         )}
@@ -235,17 +235,17 @@ function RegisterForm() {
                   type="button"
                   onClick={() => setShowPwd((v) => !v)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#525252] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] cursor-pointer"
                 >
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {password && (
                 <div className="mt-2">
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAEAE4]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#27272A]">
                     <div className={cn('h-full transition-all', strength.color)} style={{ width: `${strength.score}%` }} />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#525252]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9CA3AF]">
                     Strength: {strength.label}
                   </span>
                 </div>
@@ -268,12 +268,12 @@ function RegisterForm() {
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#0A0A0A]/15 bg-[#F7F7F5] p-3 text-xs text-[#404040]">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#27272A] bg-[#0B0B0C] p-3 text-xs text-[#D1D5DB]">
             <input
               type="checkbox"
               checked={terms}
               onChange={(e) => setTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#0A0A0A]"
+              className="mt-0.5 h-4 w-4 accent-[#F5C400]"
             />
             <span>
               I agree to the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong> for Gloomi.
@@ -299,7 +299,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-[#F7F7F5]" />}>
+    <React.Suspense fallback={<div className="min-h-screen bg-[#0B0B0C]" />}>
       <RegisterForm />
     </React.Suspense>
   );

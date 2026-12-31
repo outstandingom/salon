@@ -46,11 +46,11 @@ function DarkSectionHeading({ label }: { label: string }) {
       </span>
       <span
         aria-hidden="true"
-        className="h-2 w-2 shrink-0 rounded-full bg-[#FACC15] shadow-[0_0_8px_rgba(250,204,21,0.85)]"
+        className="h-2 w-2 shrink-0 rounded-full bg-[#F5C400] shadow-[0_0_8px_rgba(245,196,0,0.85)]"
       />
       <span
         aria-hidden="true"
-        className="h-px flex-1 bg-gradient-to-r from-[#FACC15]/50 to-transparent"
+        className="h-px flex-1 bg-gradient-to-r from-[#F5C400]/50 to-transparent"
       />
     </div>
   );
@@ -84,6 +84,8 @@ export function BookingDrawer({
   const [utr, setUtr] = React.useState('');
   const [instructions, setInstructions] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
+  const [copiedUpi, setCopiedUpi] = React.useState(false);
+  const [confirmedSuccess, setConfirmedSuccess] = React.useState(false);
 
   const totalAmount = React.useMemo(
     () => selectedServices.reduce((sum, s) => sum + Number(s.price), 0),
@@ -265,9 +267,13 @@ export function BookingDrawer({
       const payload = await res.json();
       if (!res.ok) throw new Error(payload?.error || 'Could not create booking');
 
+      setConfirmedSuccess(true);
       toast('Booking submitted! Redirecting to My Bookings...', 'success');
-      onClose();
-      router.push('/bookings');
+      window.setTimeout(() => {
+        setConfirmedSuccess(false);
+        onClose();
+        router.push('/bookings');
+      }, 600);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Failed to create booking', 'error');
     } finally {
@@ -278,7 +284,9 @@ export function BookingDrawer({
   const copyUpi = () => {
     if (!salon.upi_id) return;
     navigator.clipboard?.writeText(salon.upi_id);
+    setCopiedUpi(true);
     toast('UPI ID copied!', 'info');
+    window.setTimeout(() => setCopiedUpi(false), 1600);
   };
 
   return (
@@ -304,7 +312,7 @@ export function BookingDrawer({
               <span className="text-neutral-400">
                 {selectedServices.length} service{selectedServices.length > 1 ? 's' : ''} · {totalDuration} mins
               </span>
-              <span className="font-mono font-bold text-[#FACC15]">{formatINR(totalAmount)}</span>
+              <span className="font-mono font-bold text-[#F5C400]">{formatINR(totalAmount)}</span>
             </div>
           )}
 
@@ -313,7 +321,7 @@ export function BookingDrawer({
               type="button"
               disabled={loadingData}
               onClick={handleNext}
-              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FACC15] text-[15px] font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] active:scale-[0.99] disabled:opacity-55 cursor-pointer"
+              className="gloomi-interactive flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#F5C400] text-[15px] font-bold text-[#0B0B0C] hover:bg-[#E0B200] hover:shadow-[0_0_24px_rgba(245,196,0,0.3)] disabled:opacity-55 cursor-pointer"
             >
               Continue
               <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
@@ -325,18 +333,23 @@ export function BookingDrawer({
               size="lg"
               fullWidth
               loading={submitting}
+              success={confirmedSuccess}
               onClick={handleConfirm}
-              className="h-[52px] rounded-2xl text-[15px] font-bold shadow-none"
+              className="h-12 rounded-2xl text-base font-extrabold"
             >
-              <Check className="h-4 w-4" strokeWidth={2.5} />
-              Confirm Booking
+              {confirmedSuccess ? 'Booking Confirmed' : (
+                <>
+                  <Check className="h-4 w-4" strokeWidth={2.5} />
+                  Confirm Booking
+                </>
+              )}
             </Button>
           )}
         </div>
       }
     >
       {/* 4-Step Dark Pill Stepper */}
-      <div className="mb-6 flex items-center justify-between gap-1 rounded-2xl border border-white/10 bg-[#121212] p-1.5">
+      <div className="mb-6 flex items-center justify-between gap-1 rounded-2xl border border-[#27272A] bg-[#16161A] p-2">
         {STEPS.map((s, idx) => {
           const active = step === s.id;
           const done = step > s.id;
@@ -345,9 +358,9 @@ export function BookingDrawer({
               <div
                 className={cn(
                   'flex flex-1 flex-col items-center justify-center rounded-xl py-2 px-1.5 text-center transition',
-                  active && 'bg-[#FACC15] text-[#0A0A0A]',
-                  done && 'bg-[#FACC15]/15 text-[#FACC15]',
-                  !active && !done && 'text-neutral-400'
+                  active && 'bg-[#F5C400] text-[#0B0B0C]',
+                  done && 'bg-[#F5C400]/15 text-[#F5C400]',
+                  !active && !done && 'text-[#9CA3AF]'
                 )}
               >
                 <span className="font-mono text-[10px] font-bold leading-none">
@@ -358,7 +371,7 @@ export function BookingDrawer({
                 </span>
               </div>
               {idx < STEPS.length - 1 && (
-                <span aria-hidden="true" className="h-px w-2.5 shrink-0 bg-white/15" />
+                <span aria-hidden="true" className="h-px w-2.5 shrink-0 bg-[#27272A]" />
               )}
             </React.Fragment>
           );
@@ -372,14 +385,14 @@ export function BookingDrawer({
 
           {loadingData ? (
             <div className="space-y-3">
-              <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-[#141414]" />
-              <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-[#141414]" />
+              <div className="h-24 animate-pulse rounded-2xl border border-[#27272A] bg-[#16161A]" />
+              <div className="h-24 animate-pulse rounded-2xl border border-[#27272A] bg-[#16161A]" />
             </div>
           ) : barbers.length === 0 ? (
-            <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] p-4 shadow-[0_0_26px_rgba(250,204,21,0.18)]">
-              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FACC15]/20 text-[#FACC15]">
+            <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-[#F5C400] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] p-4 shadow-[0_0_26px_rgba(245,196,0,0.18)]">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F5C400]/20 text-[#F5C400]">
                 <UserCheck className="h-6 w-6" />
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#17140B] bg-[#FACC15] text-[#0A0A0A]">
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#17140B] bg-[#F5C400] text-[#0B0B0C]">
                   <Check className="h-3 w-3" strokeWidth={3.5} />
                 </span>
               </div>
@@ -389,7 +402,7 @@ export function BookingDrawer({
                   <span className="font-display text-[15px] font-bold text-white">
                     Any available stylist
                   </span>
-                  <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FACC15]">
+                  <span className="rounded-md bg-[#F5C400]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F5C400]">
                     Recommended
                   </span>
                 </div>
@@ -398,7 +411,7 @@ export function BookingDrawer({
                 </p>
               </div>
 
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-[#0A0A0A]">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5C400] text-[#0B0B0C]">
                 <Check className="h-4 w-4" strokeWidth={3} />
               </div>
             </div>
@@ -412,24 +425,24 @@ export function BookingDrawer({
                     type="button"
                     onClick={() => setSelectedBarber(barber)}
                     className={cn(
-                      'flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] p-3.5 text-left transition cursor-pointer',
+                      'gloomi-interactive flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] p-4 text-left cursor-pointer',
                       selected
-                        ? 'border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_24px_rgba(250,204,21,0.16)]'
-                        : 'border-white/10 bg-[#141414] hover:border-white/30'
+                        ? 'border-[#F5C400] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_24px_rgba(245,196,0,0.16)]'
+                        : 'border-[#27272A] bg-[#16161A] hover:border-[#F5C400]/50'
                     )}
                   >
                     <img
                       src={barber.image_url || DEFAULT_BARBER_IMAGE}
                       alt={barber.name}
-                      className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
+                      className="h-14 w-14 shrink-0 rounded-xl border border-[#27272A] object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-display text-sm font-bold text-white truncate">
                           {barber.name}
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-[#1F1F1F] px-2 py-0.5 text-[11px] font-bold text-[#FACC15]">
-                          <Star className="h-3 w-3 fill-[#FACC15]" />
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#27272A] bg-[#1E1E24] px-2 py-0.5 text-[11px] font-bold text-[#F5C400]">
+                          <Star className="h-3 w-3 fill-[#F5C400]" />
                           {Number(barber.rating ?? 4.5).toFixed(1)}
                         </span>
                       </div>
@@ -441,8 +454,8 @@ export function BookingDrawer({
                       className={cn(
                         'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition',
                         selected
-                          ? 'border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
-                          : 'border-white/20 bg-transparent'
+                          ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C]'
+                          : 'border-[#27272A] bg-transparent'
                       )}
                     >
                       {selected && <Check className="h-4 w-4" strokeWidth={3} />}
@@ -466,7 +479,7 @@ export function BookingDrawer({
           />
 
           {services.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] p-6 text-center text-xs text-neutral-400">
+            <div className="rounded-2xl border border-dashed border-[#27272A] bg-[#16161A] p-6 text-center text-xs text-neutral-400">
               No services available for this salon yet.
             </div>
           ) : (
@@ -479,10 +492,10 @@ export function BookingDrawer({
                     type="button"
                     onClick={() => toggleService(svc)}
                     className={cn(
-                      'flex w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition cursor-pointer',
+                      'gloomi-interactive flex w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-4 text-left cursor-pointer',
                       checked
-                        ? 'border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_22px_rgba(250,204,21,0.16)]'
-                        : 'border-white/10 bg-[#141414] hover:border-white/30'
+                        ? 'border-[#F5C400] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_22px_rgba(245,196,0,0.16)]'
+                        : 'border-[#27272A] bg-[#16161A] hover:border-[#F5C400]/50'
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -490,8 +503,8 @@ export function BookingDrawer({
                         className={cn(
                           'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition',
                           checked
-                            ? 'border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
-                            : 'border-white/25 bg-transparent'
+                            ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C]'
+                            : 'border-[#27272A] bg-transparent'
                         )}
                       >
                         {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -503,7 +516,7 @@ export function BookingDrawer({
                         </div>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-lg border border-[#FACC15]/35 bg-[#1B1810] px-2.5 py-1 font-mono text-xs font-bold text-[#FACC15]">
+                    <span className="shrink-0 rounded-lg border border-[#F5C400]/35 bg-[#1B1810] px-2.5 py-1 font-mono text-xs font-bold text-[#F5C400]">
                       {formatINR(svc.price)}
                     </span>
                   </button>
@@ -534,17 +547,17 @@ export function BookingDrawer({
                       setSelectedTime(null);
                     }}
                     className={cn(
-                      'flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-2 text-center transition cursor-pointer',
+                      'gloomi-interactive flex shrink-0 flex-col items-center rounded-xl border px-4 py-2 text-center cursor-pointer',
                       active
-                        ? 'border-[#FACC15] bg-[#FACC15] font-bold text-[#0A0A0A] shadow-[0_0_16px_rgba(250,204,21,0.22)]'
-                        : 'border-white/15 bg-[#141414] font-semibold text-neutral-300 hover:border-white/35'
+                        ? 'border-[#F5C400] bg-[#F5C400] font-bold text-[#0B0B0C] shadow-[0_0_16px_rgba(245,196,0,0.22)]'
+                        : 'border-[#27272A] bg-[#16161A] font-semibold text-[#D1D5DB] hover:border-[#F5C400]/50'
                     )}
                   >
                     <span className="text-xs leading-tight">{d.label}</span>
                     <span
                       className={cn(
                         'mt-0.5 font-mono text-[10px] leading-none',
-                        active ? 'text-[#0A0A0A]/80' : 'text-neutral-500'
+                        active ? 'text-[#0B0B0C]/80' : 'text-neutral-500'
                       )}
                     >
                       {d.sub}
@@ -555,7 +568,7 @@ export function BookingDrawer({
             </div>
 
             <div className="relative">
-              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#FACC15]" />
+              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F5C400]" />
               <input
                 id="booking-date"
                 type="date"
@@ -565,7 +578,7 @@ export function BookingDrawer({
                   setSelectedDate(e.target.value);
                   setSelectedTime(null);
                 }}
-                className="h-12 w-full rounded-2xl border border-white/15 bg-[#141414] pl-10 pr-4 text-sm font-semibold text-white [color-scheme:dark] focus:border-[#FACC15] focus:outline-none"
+                className="h-12 w-full rounded-2xl border border-[#27272A] bg-[#16161A] pl-10 pr-4 text-sm font-semibold text-white [color-scheme:dark] focus:border-[#F5C400] focus:outline-none"
               />
             </div>
           </div>
@@ -575,15 +588,15 @@ export function BookingDrawer({
 
             <div className="mb-3 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-neutral-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-white/25 bg-[#141414]" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#27272A] bg-[#16161A]" />
                 Available
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#FACC15]">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#FACC15]" />
+              <span className="inline-flex items-center gap-1.5 text-[#F5C400]">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#F5C400]" />
                 Selected
               </span>
               <span className="inline-flex items-center gap-1.5 text-neutral-500">
-                <span className="h-2.5 w-2.5 rounded-sm border border-white/10 bg-[#101010]" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#27272A] bg-[#0B0B0C]" />
                 Booked
               </span>
             </div>
@@ -593,12 +606,12 @@ export function BookingDrawer({
                 {Array.from({ length: 9 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-11 animate-pulse rounded-xl border border-white/10 bg-[#141414]"
+                    className="h-11 animate-pulse rounded-xl border border-[#27272A] bg-[#16161A]"
                   />
                 ))}
               </div>
             ) : timeSlots.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] p-5 text-center text-xs font-semibold text-neutral-400">
+              <div className="rounded-2xl border border-dashed border-[#27272A] bg-[#16161A] p-5 text-center text-xs font-semibold text-neutral-400">
                 No slots available on this date (salon may be closed on Sundays).
               </div>
             ) : (
@@ -612,14 +625,14 @@ export function BookingDrawer({
                       disabled={slot.booked}
                       onClick={() => setSelectedTime(slot.value)}
                       className={cn(
-                        'h-11 rounded-xl border font-mono text-xs font-bold transition cursor-pointer',
+                        'gloomi-interactive h-11 rounded-xl border font-mono text-xs font-bold cursor-pointer',
                         slot.booked &&
-                          'cursor-not-allowed border-white/5 bg-[#101010] text-neutral-600 line-through',
+                          'cursor-not-allowed border-[#27272A] bg-[#0B0B0C] text-neutral-600 line-through',
                         !slot.booked &&
                           !selected &&
-                          'border-white/15 bg-[#141414] text-neutral-200 hover:border-[#FACC15]/60 hover:text-white',
+                          'border-[#27272A] bg-[#16161A] text-neutral-200 hover:border-[#F5C400]/60 hover:text-white',
                         selected &&
-                          'border-[#FACC15] bg-[#FACC15] font-extrabold text-[#0A0A0A] shadow-[0_0_16px_rgba(250,204,21,0.28)]'
+                          'border-[#F5C400] bg-[#F5C400] font-extrabold text-[#0B0B0C] shadow-[0_0_16px_rgba(245,196,0,0.28)]'
                       )}
                     >
                       {formatTime(slot.value)}
@@ -639,7 +652,7 @@ export function BookingDrawer({
         <div className="space-y-4">
           <DarkSectionHeading label="Booking summary" />
 
-          <div className="rounded-2xl border border-white/15 bg-[#141414] p-4 text-white">
+          <div className="rounded-2xl border border-[#27272A] bg-[#16161A] p-4 text-white">
             <div className="space-y-2 text-xs">
               <div className="flex justify-between gap-2">
                 <span className="text-neutral-400">Stylist</span>
@@ -647,7 +660,7 @@ export function BookingDrawer({
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-neutral-400">Date &amp; Time</span>
-                <span className="font-mono font-semibold text-[#FACC15]">
+                <span className="font-mono font-semibold text-[#F5C400]">
                   {selectedDate} · {formatTime(selectedTime)}
                 </span>
               </div>
@@ -655,7 +668,7 @@ export function BookingDrawer({
                 <span className="text-neutral-400">Duration</span>
                 <span className="font-semibold text-white">{totalDuration} mins</span>
               </div>
-              <div className="mt-2 space-y-1.5 border-t border-white/10 pt-2.5">
+              <div className="mt-2 space-y-1.5 border-t border-[#27272A] pt-2.5">
                 {selectedServices.map((s) => (
                   <div key={s.id} className="flex justify-between gap-2">
                     <span className="truncate text-neutral-300">{s.service_name}</span>
@@ -663,41 +676,54 @@ export function BookingDrawer({
                   </div>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between border-t border-white/10 pt-2.5 text-sm font-bold">
+              <div className="mt-2 flex justify-between border-t border-[#27272A] pt-2.5 text-sm font-bold">
                 <span>Total Amount</span>
                 <span className="font-mono">{formatINR(totalAmount)}</span>
               </div>
             </div>
 
-            <div className="mt-3.5 flex flex-wrap items-center gap-2 rounded-xl border border-[#FACC15]/35 bg-[#1D190F] px-3 py-2.5 text-xs">
-              <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FACC15]">
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 rounded-xl border border-[#F5C400]/35 bg-[#1D190F] px-3 py-2.5 text-xs">
+              <span className="rounded-md bg-[#F5C400]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5C400]">
                 20%
               </span>
               <span className="text-neutral-200">
-                UPI Token Now: <strong className="text-[#FACC15]">{formatINR(tokenAmount)}</strong> · Pay{' '}
+                UPI Token Now: <strong className="text-[#F5C400]">{formatINR(tokenAmount)}</strong> · Pay{' '}
                 <span className="text-neutral-300">{formatINR(remainingAmount)} at Salon</span>
               </span>
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-2xl border border-[#FACC15]/45 bg-[#1B170C] p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FACC15]">
+          <div className="space-y-2.5 rounded-2xl border border-[#F5C400]/45 bg-[#1B170C] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F5C400]">
               <QrCode className="h-4 w-4" /> Pay Token via UPI
             </div>
             <p className="text-xs leading-relaxed text-neutral-300">
               Transfer <strong className="text-white">{formatINR(tokenAmount)}</strong> to the salon&apos;s UPI ID below, then enter your UTR / Transaction Reference ID.
             </p>
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0F0F0F] px-3.5 py-2.5">
-              <span className="break-all font-mono text-xs font-bold text-[#FACC15]">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#27272A] bg-[#0B0B0C] px-3.5 py-2.5">
+              <span className="break-all font-mono text-xs font-bold text-[#F5C400]">
                 {salon.upi_id || 'Pay at salon / ask merchant'}
               </span>
               {salon.upi_id && (
                 <button
                   type="button"
                   onClick={copyUpi}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#FACC15] px-2.5 py-1 text-[11px] font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] cursor-pointer"
+                  className={cn(
+                    'gloomi-interactive inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold cursor-pointer',
+                    copiedUpi
+                      ? 'bg-[#22C55E] text-[#0B0B0C]'
+                      : 'bg-[#F5C400] text-[#0B0B0C] hover:bg-[#E0B200]'
+                  )}
                 >
-                  <Copy className="h-3 w-3" /> Copy
+                  {copiedUpi ? (
+                    <>
+                      <Check className="h-3 w-3" strokeWidth={3} /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" /> Copy
+                    </>
+                  )}
                 </button>
               )}
             </div>
@@ -708,14 +734,14 @@ export function BookingDrawer({
               htmlFor="booking-utr"
               className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-300"
             >
-              UPI UTR / Reference Number <span className="text-[#FACC15]">*</span>
+              UPI UTR / Reference Number <span className="text-[#F5C400]">*</span>
             </label>
             <input
               id="booking-utr"
               placeholder="e.g. 412345678901"
               value={utr}
               onChange={(e) => setUtr(e.target.value)}
-              className="h-12 w-full rounded-xl border border-white/15 bg-[#141414] px-3.5 font-mono text-sm font-semibold text-white placeholder:text-neutral-500 focus:border-[#FACC15] focus:outline-none"
+              className="h-12 w-full rounded-xl border border-[#27272A] bg-[#16161A] px-3.5 font-mono text-sm font-semibold text-white placeholder:text-neutral-500 focus:border-[#F5C400] focus:outline-none"
             />
           </div>
 
@@ -731,7 +757,7 @@ export function BookingDrawer({
               placeholder="Any style preference, beard trim note, etc."
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
-              className="min-h-[88px] w-full rounded-xl border border-white/15 bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-neutral-500 focus:border-[#FACC15] focus:outline-none"
+              className="min-h-[88px] w-full rounded-xl border border-[#27272A] bg-[#16161A] px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-neutral-500 focus:border-[#F5C400] focus:outline-none"
             />
           </div>
 

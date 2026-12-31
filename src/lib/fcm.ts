@@ -129,7 +129,7 @@ export async function sendFcmToTokens(
                 priority: 'HIGH',
                 notification: {
                   channel_id: 'sevaontime_bookings',
-                  color: '#FACC15',
+                  color: '#F5C400',
                   sound: 'default',
                 },
               },

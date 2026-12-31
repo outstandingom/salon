@@ -42,12 +42,12 @@ export default function ResetPasswordPage() {
           <BrandLogo />
         </Link>
       </div>
-      <div className="w-full max-w-md rounded-3xl border-2 border-[#0A0A0A] bg-white p-8 shadow-[5px_5px_0px_#0A0A0A]">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FACC15]">
-          <KeyRound className="h-5 w-5 text-[#0A0A0A]" />
+      <div className="w-full max-w-md rounded-3xl border border-[#27272A] bg-[#16161A] p-8 shadow-[0_16px_48px_rgba(0,0,0,0.45)]">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#F5C400] bg-[#F5C400]">
+          <KeyRound className="h-5 w-5 text-[#0B0B0C]" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-[#0A0A0A]">Set a new password</h1>
-        <p className="mt-1 text-sm text-[#525252]">Choose a strong password for your Gloomi account.</p>
+        <h1 className="font-display text-2xl font-bold text-white">Set a new password</h1>
+        <p className="mt-1 text-sm text-[#9CA3AF]">Choose a strong password for your Gloomi account.</p>
 
         <form onSubmit={handleUpdate} className="mt-5 space-y-4">
           <div>
