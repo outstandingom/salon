@@ -204,9 +204,9 @@ function ProfileContent() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       {/* Header Banner */}
-      <div className="mb-6 flex flex-col gap-4 rounded-3xl border-2 border-[#0A0A0A] bg-[#0A0A0A] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-4 rounded-3xl border-[1.5px] border-[#FACC15] bg-[#0A0A0A] p-6 text-white shadow-[4px_4px_0px_var(--g-shadow)] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[#FACC15] bg-[#FACC15] font-display text-2xl font-bold text-[#0A0A0A]">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#FACC15] font-display text-2xl font-bold text-[#0A0A0A] shadow-[2.5px_2.5px_0px_#FFFFFF]">
             {(appUser?.full_name || authUser?.email || 'U').charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -214,7 +214,7 @@ function ProfileContent() {
               <h1 className="font-display text-2xl font-bold truncate">
                 {appUser?.full_name || 'Account'}
               </h1>
-              <Badge variant={partner ? 'yellow' : 'outline'} className={partner ? '' : 'bg-white/10 text-white border-white/30'}>
+              <Badge variant={partner ? 'yellow' : 'black'}>
                 {partner ? 'Salon Partner' : 'Customer'}
               </Badge>
             </div>
@@ -222,22 +222,24 @@ function ProfileContent() {
           </div>
         </div>
 
-        <Button variant="yellow-outline" size="sm" onClick={handleSignOut}>
+        <Button
+          variant="dark"
+          size="sm"
+          onClick={handleSignOut}
+        >
           <LogOut className="h-4 w-4" />
           Sign Out
         </Button>
       </div>
 
       {/* Tab Bar */}
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => setTab('profile')}
           className={cn(
-            'inline-flex items-center gap-2 rounded-xl border-[1.5px] px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
-            tab === 'profile'
-              ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A]'
-              : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A]'
+            'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer',
+            tab === 'profile' ? 'g-pill-active' : 'g-pill'
           )}
         >
           <User className="h-4 w-4" /> Profile
@@ -247,10 +249,8 @@ function ProfileContent() {
             type="button"
             onClick={() => setTab('salon')}
             className={cn(
-              'inline-flex items-center gap-2 rounded-xl border-[1.5px] px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
-              tab === 'salon'
-                ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A]'
-                : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A]'
+              'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer',
+              tab === 'salon' ? 'g-pill-active' : 'g-pill'
             )}
           >
             <Store className="h-4 w-4" /> Salon Studio
@@ -260,10 +260,8 @@ function ProfileContent() {
           type="button"
           onClick={() => setTab('settings')}
           className={cn(
-            'inline-flex items-center gap-2 rounded-xl border-[1.5px] px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
-            tab === 'settings'
-              ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A]'
-              : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A]'
+            'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer',
+            tab === 'settings' ? 'g-pill-active' : 'g-pill'
           )}
         >
           <Settings className="h-4 w-4" /> Settings
@@ -275,7 +273,7 @@ function ProfileContent() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Card className="lg:col-span-7">
             <CardBody className="space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#0A0A0A]">Account Information</h2>
+              <h2 className="font-display text-lg font-bold text-[var(--g-text)]">Account Information</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <InfoRow label="Full Name" value={appUser?.full_name || '—'} />
                 <InfoRow label="Email" value={authUser?.email || '—'} />
@@ -311,12 +309,12 @@ function ProfileContent() {
                 </p>
               </div>
               {partner ? (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2.5">
                   <Button variant="primary" fullWidth onClick={() => setTab('salon')}>
                     <Store className="h-4 w-4" /> Open Salon Studio
                   </Button>
                   <Link href="/bookings">
-                    <Button variant="yellow-outline" fullWidth>
+                    <Button variant="dark" fullWidth>
                       <CalendarCheck className="h-4 w-4" /> Manage Bookings
                     </Button>
                   </Link>
@@ -352,7 +350,7 @@ function ProfileContent() {
               {/* Salon Summary Card */}
               <Card>
                 <div className="grid grid-cols-1 md:grid-cols-12">
-                  <div className="md:col-span-4">
+                  <div className="md:col-span-4 border-b-[1.5px] border-[var(--g-border)] md:border-b-0 md:border-r-[1.5px]">
                     <img
                       src={ownerSalon.image_url || DEFAULT_SALON_IMAGE}
                       alt={ownerSalon.name}
@@ -361,12 +359,12 @@ function ProfileContent() {
                   </div>
                   <div className="space-y-3 p-5 md:col-span-8">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="font-display text-2xl font-bold text-[#0A0A0A]">{ownerSalon.name}</h2>
+                      <h2 className="font-display text-2xl font-bold text-[var(--g-text)]">{ownerSalon.name}</h2>
                       <Badge variant={ownerSalon.status === 'active' ? 'open' : 'pending'}>
                         {ownerSalon.status}
                       </Badge>
                     </div>
-                    <p className="text-sm text-[#525252]">{ownerSalon.description || 'No description added.'}</p>
+                    <p className="text-sm text-[var(--g-text-muted)]">{ownerSalon.description || 'No description added.'}</p>
                     <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
                       <InfoRow label="Location" value={`${ownerSalon.address}, ${ownerSalon.city}`} />
                       <InfoRow
@@ -387,8 +385,8 @@ function ProfileContent() {
                 <Card>
                   <CardBody className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-                        <Scissors className="h-5 w-5 text-[#CA8A04]" /> Services ({services.length})
+                      <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--g-text)]">
+                        <Scissors className="h-5 w-5 text-[#FACC15]" /> Services ({services.length})
                       </h3>
                     </div>
                     <form onSubmit={handleAddService} className="grid grid-cols-12 gap-2">
@@ -408,15 +406,15 @@ function ProfileContent() {
                       </div>
                     </form>
 
-                    <div className="divide-y divide-[#0A0A0A]/10 overflow-hidden rounded-xl border-[1.5px] border-[#0A0A0A]">
+                    <div className="divide-y divide-[var(--g-divider)] overflow-hidden rounded-xl border-[1.5px] border-[var(--g-border)]">
                       {services.length === 0 ? (
-                        <p className="p-4 text-center text-xs text-[#737373]">No services yet.</p>
+                        <p className="bg-[var(--g-surface-alt)] p-4 text-center text-xs text-[var(--g-text-muted)]">No services yet.</p>
                       ) : (
                         services.map((s) => (
-                          <div key={s.id} className="flex items-center justify-between bg-white px-4 py-3 text-sm">
+                          <div key={s.id} className="flex items-center justify-between bg-[var(--g-surface-alt)] px-4 py-3 text-sm">
                             <div>
-                              <div className="font-bold text-[#0A0A0A]">{s.service_name}</div>
-                              <div className="text-xs text-[#525252]">
+                              <div className="font-bold text-[var(--g-text)]">{s.service_name}</div>
+                              <div className="text-xs text-[var(--g-text-muted)]">
                                 {formatINR(s.price)} · {s.estimated_time_minutes} mins
                               </div>
                             </div>
@@ -438,8 +436,8 @@ function ProfileContent() {
                 {/* Barbers CRUD */}
                 <Card>
                   <CardBody className="space-y-4">
-                    <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-                      <Users className="h-5 w-5 text-[#CA8A04]" /> Barbers &amp; Stylists ({barbers.length})
+                    <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--g-text)]">
+                      <Users className="h-5 w-5 text-[#FACC15]" /> Barbers &amp; Stylists ({barbers.length})
                     </h3>
                     <form onSubmit={handleAddBarber} className="space-y-2.5">
                       <div className="grid grid-cols-2 gap-2">
@@ -464,28 +462,28 @@ function ProfileContent() {
 
                     <div className="space-y-2.5">
                       {barbers.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-[#0A0A0A]/25 p-4 text-center text-xs text-[#737373]">
+                        <p className="rounded-xl border-[1.5px] border-dashed border-[var(--g-border-subtle)] bg-[var(--g-surface-alt)] p-4 text-center text-xs text-[var(--g-text-muted)]">
                           No barbers added yet.
                         </p>
                       ) : (
                         barbers.map((barber) => (
                           <div
                             key={barber.id}
-                            className="flex items-center gap-3 rounded-xl border-[1.5px] border-[#0A0A0A] bg-white p-3"
+                            className="g-card flex items-center gap-3 rounded-xl p-3"
                           >
                             <img
                               src={barber.image_url || DEFAULT_BARBER_IMAGE}
                               alt={barber.name}
-                              className="h-12 w-12 rounded-xl border border-[#0A0A0A] object-cover shrink-0"
+                              className="h-12 w-12 rounded-xl border-[1.5px] border-[var(--g-border)] object-cover shrink-0"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-sm text-[#0A0A0A] truncate">{barber.name}</span>
-                                <span className="inline-flex items-center gap-0.5 rounded bg-[#FEF9C3] px-1.5 py-0.5 text-[10px] font-bold">
-                                  <Star className="h-2.5 w-2.5 fill-[#0A0A0A]" /> {Number(barber.rating).toFixed(1)}
+                                <span className="font-bold text-sm text-[var(--g-text)] truncate">{barber.name}</span>
+                                <span className="inline-flex items-center gap-0.5 rounded border border-[var(--g-border)] bg-[var(--g-surface-tint)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--g-badge-text)]">
+                                  <Star className="h-2.5 w-2.5 fill-[#FACC15] text-[#FACC15]" /> {Number(barber.rating).toFixed(1)}
                                 </span>
                               </div>
-                              <div className="text-xs text-[#525252] truncate">
+                              <div className="text-xs text-[var(--g-text-muted)] truncate">
                                 {barber.experience_years} yrs · {barber.specialization}
                               </div>
                             </div>
@@ -495,8 +493,8 @@ function ProfileContent() {
                               className={cn(
                                 'rounded-lg border px-2 py-1 text-[10px] font-bold uppercase cursor-pointer',
                                 barber.is_active
-                                  ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A]'
-                                  : 'border-[#737373] bg-[#EAEAE4] text-[#525252]'
+                                  ? 'border-[#0A0A0A] bg-[#22C55E] text-[#0A0A0A]'
+                                  : 'border-[var(--g-border-subtle)] bg-[var(--g-surface-alt)] text-[var(--g-text-muted)]'
                               )}
                             >
                               {barber.is_active ? 'Active' : 'Paused'}
@@ -525,8 +523,8 @@ function ProfileContent() {
       {tab === 'settings' && (
         <Card className="max-w-lg">
           <CardBody className="space-y-4">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#0A0A0A]">
-              <KeyRound className="h-5 w-5 text-[#CA8A04]" /> Security &amp; Password
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--g-text)]">
+              <KeyRound className="h-5 w-5 text-[#FACC15]" /> Security &amp; Password
             </h2>
             <form onSubmit={handlePasswordChange} className="space-y-3">
               <div>
@@ -552,9 +550,9 @@ function ProfileContent() {
 
 function InfoRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="rounded-xl border border-[#0A0A0A]/15 bg-[#F7F7F5] px-3.5 py-2.5">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">{label}</div>
-      <div className={cn('mt-0.5 text-sm font-semibold text-[#0A0A0A] break-words', mono && 'font-mono text-xs')}>
+    <div className="rounded-xl border border-[var(--g-border-subtle)] bg-[var(--g-surface-alt)] px-3.5 py-2.5">
+      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--g-text-muted)]">{label}</div>
+      <div className={cn('mt-0.5 text-sm font-semibold text-[var(--g-text)] break-words', mono && 'font-mono text-xs')}>
         {value}
       </div>
     </div>
@@ -563,7 +561,7 @@ function InfoRow({ label, value, mono = false }: { label: string; value: string;
 
 export default function ProfilePage() {
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-[#F7F7F5]" />}>
+    <React.Suspense fallback={<div className="min-h-screen bg-[var(--g-bg)]" />}>
       <ProfileContent />
     </React.Suspense>
   );

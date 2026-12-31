@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ArrowLeft, X } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 export function Modal({
@@ -15,7 +16,7 @@ export function Modal({
   footer,
   maxWidth = 'max-w-2xl',
   variant = 'center',
-  theme = 'light',
+  theme = 'auto',
 }: {
   open: boolean;
   onClose: () => void;
@@ -27,8 +28,12 @@ export function Modal({
   footer?: React.ReactNode;
   maxWidth?: string;
   variant?: 'center' | 'drawer';
-  theme?: 'light' | 'dark';
+  theme?: 'auto' | 'light' | 'dark';
 }) {
+  const { theme: activeTheme } = useTheme();
+  const resolvedTheme = theme === 'auto' ? activeTheme : theme;
+  const isDark = resolvedTheme === 'dark';
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -44,15 +49,13 @@ export function Modal({
 
   if (!open) return null;
 
-  const isDark = theme === 'dark';
-
   if (variant === 'drawer') {
     return (
       <div className="fixed inset-0 z-50 flex justify-end">
         <div
           className={cn(
             'fixed inset-0 backdrop-blur-[2px]',
-            isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/65'
+            isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/60'
           )}
           onClick={onClose}
         />
@@ -60,53 +63,30 @@ export function Modal({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={cn(
-            'relative z-10 flex h-full w-full max-w-lg flex-col shadow-2xl',
-            isDark
-              ? 'border-l border-white/10 bg-[#0A0A0A] text-white'
-              : 'border-l-2 border-[#0A0A0A] bg-[#F7F7F5] text-[#0A0A0A]'
-          )}
+          data-theme={resolvedTheme}
+          className="relative z-10 flex h-full w-full max-w-lg flex-col border-l-2 border-[var(--g-border)] bg-[var(--g-bg)] text-[var(--g-text)] shadow-2xl"
         >
-          <div
-            className={cn(
-              'flex items-center justify-between gap-3 px-4 py-4 sm:px-5',
-              isDark
-                ? 'border-b border-white/10 bg-[#0A0A0A] text-white'
-                : 'border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] text-white'
-            )}
-          >
+          <div className="flex items-center justify-between gap-3 border-b-[1.5px] border-[var(--g-border)] bg-[#0A0A0A] px-4 py-4 text-white sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
               {onBack && (
                 <button
                   type="button"
                   onClick={onBack}
                   aria-label="Go back"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-200 transition hover:bg-white/10 hover:text-white cursor-pointer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FACC15]/50 bg-[#141414] text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
                 >
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               )}
               <div className="min-w-0">
-                <h2
-                  className={cn(
-                    'font-display font-bold tracking-tight truncate',
-                    isDark ? 'text-[19px] text-white' : 'text-lg text-[#FACC15]'
-                  )}
-                >
+                <h2 className="font-display text-[19px] font-bold tracking-tight text-[#FACC15] truncate">
                   {title}
                 </h2>
                 {subtitleNode ? (
                   <div className="truncate">{subtitleNode}</div>
                 ) : (
                   subtitle && (
-                    <p
-                      className={cn(
-                        'mt-0.5 text-xs truncate',
-                        isDark ? 'text-neutral-400' : 'text-neutral-300'
-                      )}
-                    >
-                      {subtitle}
-                    </p>
+                    <p className="mt-0.5 text-xs text-neutral-300 truncate">{subtitle}</p>
                   )
                 )}
               </div>
@@ -115,28 +95,16 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close panel"
-              className={cn(
-                'flex shrink-0 items-center justify-center transition cursor-pointer',
-                isDark
-                  ? 'h-10 w-10 rounded-full border border-white/15 bg-[#161616] text-neutral-300 hover:border-[#FACC15] hover:text-[#FACC15]'
-                  : 'h-9 w-9 rounded-xl border border-[#FACC15]/40 bg-[#1A1A1A] text-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]'
-              )}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#FACC15] bg-[#141414] text-[#FACC15] shadow-[2px_2px_0px_#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className={cn('flex-1 overflow-y-auto', isDark ? 'bg-[#0A0A0A] px-4 py-5 sm:px-5' : 'p-5')}>
+          <div className="flex-1 overflow-y-auto bg-[var(--g-bg)] px-4 py-5 sm:px-5">
             {children}
           </div>
           {footer && (
-            <div
-              className={cn(
-                'pb-safe',
-                isDark
-                  ? 'border-t border-white/10 bg-[#0A0A0A] px-4 py-4 sm:px-5'
-                  : 'border-t-[1.5px] border-[#0A0A0A] bg-white px-5 py-3.5'
-              )}
-            >
+            <div className="border-t-[1.5px] border-[var(--g-border)] bg-[var(--g-surface)] px-4 py-4 pb-safe sm:px-5">
               {footer}
             </div>
           )}
@@ -150,7 +118,7 @@ export function Modal({
       <div
         className={cn(
           'fixed inset-0 backdrop-blur-[2px]',
-          isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/65'
+          isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/60'
         )}
         onClick={onClose}
       />
@@ -158,50 +126,33 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-theme={resolvedTheme}
         className={cn(
-          'relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden',
-          isDark
-            ? 'border border-white/15 bg-[#121212] text-white shadow-[0_0_40px_rgba(0,0,0,0.8)]'
-            : 'border-[1.5px] border-[#0A0A0A] bg-white shadow-[6px_6px_0px_#0A0A0A]',
+          'relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border-[1.5px] border-[var(--g-border)] bg-[var(--g-surface)] text-[var(--g-text)] shadow-[5px_5px_0px_var(--g-shadow)] sm:rounded-2xl',
           maxWidth
         )}
       >
-        <div
-          className={cn(
-            'flex items-start justify-between gap-3 px-5 py-4 text-white',
-            isDark ? 'border-b border-white/10 bg-[#0E0E0E]' : 'border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A]'
-          )}
-        >
+        <div className="flex items-start justify-between gap-3 border-b-[1.5px] border-[var(--g-border)] bg-[#0A0A0A] px-5 py-4 text-white">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold tracking-tight text-[#FACC15] truncate">{title}</h2>
             {subtitleNode ? (
               subtitleNode
             ) : (
-              subtitle && <p className={cn('mt-0.5 text-xs', isDark ? 'text-neutral-400' : 'text-neutral-300')}>{subtitle}</p>
+              subtitle && <p className="mt-0.5 text-xs text-neutral-300">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className={cn(
-              'flex shrink-0 items-center justify-center transition cursor-pointer',
-              isDark
-                ? 'h-9 w-9 rounded-full border border-white/15 bg-[#1A1A1A] text-neutral-300 hover:border-[#FACC15] hover:text-[#FACC15]'
-                : 'h-9 w-9 rounded-xl border border-[#FACC15]/40 bg-[#1A1A1A] text-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]'
-            )}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#FACC15] bg-[#141414] text-[#FACC15] shadow-[2px_2px_0px_#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="flex-1 overflow-y-auto bg-[var(--g-bg)] p-5">{children}</div>
         {footer && (
-          <div
-            className={cn(
-              'px-5 py-3.5 pb-safe',
-              isDark ? 'border-t border-white/10 bg-[#0E0E0E]' : 'border-t-[1.5px] border-[#E5E5E0] bg-[#F7F7F5]'
-            )}
-          >
+          <div className="border-t-[1.5px] border-[var(--g-border)] bg-[var(--g-surface)] px-5 py-3.5 pb-safe">
             {footer}
           </div>
         )}

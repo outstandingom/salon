@@ -15,17 +15,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'bg-[#FACC15] text-[#0A0A0A] border-[1.5px] border-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A] hover:bg-[#EAB308] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#0A0A0A]',
-  dark:
-    'bg-[#0A0A0A] text-[#FACC15] border-[1.5px] border-[#0A0A0A] shadow-[2.5px_2.5px_0px_#FACC15] hover:bg-[#1C1C1C] active:translate-x-[1px] active:translate-y-[1px]',
-  outline:
-    'bg-white text-[#0A0A0A] border-[1.5px] border-[#0A0A0A] hover:bg-[#FEF9C3] active:bg-[#FEF08A]',
+  primary: 'g-btn-primary',
+  dark: 'g-btn-dark',
+  outline: 'g-btn-surface',
   'yellow-outline':
-    'bg-transparent text-[#FACC15] border-[1.5px] border-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]',
-  ghost: 'bg-transparent text-[#0A0A0A] border border-transparent hover:bg-[#0A0A0A]/5',
+    'bg-transparent text-[var(--g-text)] border-[1.5px] border-[var(--g-border)] shadow-[2.5px_2.5px_0px_var(--g-shadow)] hover:bg-[#FACC15] hover:text-[#0A0A0A] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_var(--g-shadow)]',
+  ghost:
+    'bg-transparent text-[var(--g-text)] border border-transparent hover:bg-[var(--g-surface-alt)] hover:border-[var(--g-border-subtle)]',
   danger:
-    'bg-[#DC2626] text-white border-[1.5px] border-[#0A0A0A] hover:bg-[#B91C1C]',
+    'bg-[#DC2626] text-white border-[1.5px] border-[var(--g-border)] shadow-[2.5px_2.5px_0px_var(--g-shadow)] hover:bg-[#B91C1C] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_var(--g-shadow)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

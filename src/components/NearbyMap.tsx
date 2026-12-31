@@ -91,16 +91,16 @@ export default function NearbyMap({
 
       const popupEl = document.createElement('div');
       popupEl.innerHTML = `
-        <div style="background:#fff;color:#0A0A0A;">
-          <img src="${salon.image_url || DEFAULT_SALON_IMAGE}" alt="${salon.name}" style="width:100%;height:105px;object-fit:cover;display:block;border-bottom:1.5px solid #0A0A0A;" />
+        <div style="background:var(--g-surface);color:var(--g-text);">
+          <img src="${salon.image_url || DEFAULT_SALON_IMAGE}" alt="${salon.name}" style="width:100%;height:105px;object-fit:cover;display:block;border-bottom:1.5px solid var(--g-border);" />
           <div style="padding:10px 12px;">
             <div style="font-weight:800;font-size:13px;line-height:1.2;">${salon.name}</div>
-            <div style="font-size:11px;color:#525252;margin-top:3px;">${salon.address}, ${salon.city}</div>
+            <div style="font-size:11px;color:var(--g-text-muted);margin-top:3px;">${salon.address}, ${salon.city}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:700;">
-              <span style="background:#FEF9C3;border:1px solid #0A0A0A;border-radius:999px;padding:1px 7px;">★ ${Number(salon.rating ?? 4.5).toFixed(1)}</span>
-              ${typeof salon.dist_km === 'number' ? `<span style="color:#0A0A0A;">${salon.dist_km.toFixed(1)} km away</span>` : ''}
+              <span style="background:var(--g-badge-bg);color:var(--g-badge-text);border:1px solid var(--g-border);border-radius:999px;padding:1px 7px;">★ ${Number(salon.rating ?? 4.5).toFixed(1)}</span>
+              ${typeof salon.dist_km === 'number' ? `<span style="color:var(--g-text);">${salon.dist_km.toFixed(1)} km away</span>` : ''}
             </div>
-            <button type="button" data-book="${salon.id}" style="margin-top:8px;width:100%;background:#FACC15;color:#0A0A0A;border:1.5px solid #0A0A0A;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
+            <button type="button" data-book="${salon.id}" style="margin-top:8px;width:100%;background:#FACC15;color:#0A0A0A;border:1.5px solid var(--g-btn-primary-border);box-shadow:2px 2px 0 var(--g-shadow-primary-btn);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
           </div>
         </div>
       `;
@@ -133,7 +133,7 @@ export default function NearbyMap({
   return (
     <div
       ref={containerRef}
-      className="h-[440px] w-full rounded-2xl border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] sm:h-[540px]"
+      className="h-[440px] w-full rounded-2xl border-2 border-[var(--g-border)] shadow-[4px_4px_0px_var(--g-shadow)] sm:h-[540px]"
     />
   );
 }

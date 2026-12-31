@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { KeyRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { BrandLogo } from '@/components/AppShell';
+import { ThemeToggleButton } from '@/components/ThemeProvider';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
@@ -36,18 +37,19 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <div className="mb-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--g-bg)] px-4 py-10">
+      <div className="mb-6 flex w-full max-w-md items-center justify-between">
         <Link href="/">
           <BrandLogo />
         </Link>
+        <ThemeToggleButton surface />
       </div>
-      <div className="w-full max-w-md rounded-3xl border-2 border-[#0A0A0A] bg-white p-8 shadow-[5px_5px_0px_#0A0A0A]">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FACC15]">
+      <div className="g-card-lg w-full max-w-md rounded-3xl p-8">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FACC15] shadow-[2px_2px_0px_var(--g-shadow-primary-btn)]">
           <KeyRound className="h-5 w-5 text-[#0A0A0A]" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-[#0A0A0A]">Set a new password</h1>
-        <p className="mt-1 text-sm text-[#525252]">Choose a strong password for your Gloomi account.</p>
+        <h1 className="font-display text-2xl font-bold text-[var(--g-text)]">Set a new password</h1>
+        <p className="mt-1 text-sm text-[var(--g-text-muted)]">Choose a strong password for your Gloomi account.</p>
 
         <form onSubmit={handleUpdate} className="mt-5 space-y-4">
           <div>

@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex items-start gap-2.5 rounded-xl border-[1.5px] px-4 py-3 text-sm font-semibold shadow-[3px_3px_0px_#0A0A0A]',
+              'pointer-events-auto flex items-start gap-2.5 rounded-xl border-[1.5px] px-4 py-3 text-sm font-semibold shadow-[3px_3px_0px_var(--g-shadow)]',
               item.type === 'success' && 'bg-[#FACC15] text-[#0A0A0A] border-[#0A0A0A]',
               item.type === 'error' && 'bg-[#0A0A0A] text-[#FCA5A5] border-[#DC2626]',
               item.type === 'info' && 'bg-[#0A0A0A] text-[#FACC15] border-[#FACC15]'

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 export function Label({ className, required, children, ...props }: React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }) {
   return (
-    <label className={cn('mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#0A0A0A]', className)} {...props}>
+    <label className={cn('mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--g-text)]', className)} {...props}>
       {children}
       {required && <span className="ml-0.5 text-[#DC2626]">*</span>}
     </label>
@@ -17,14 +17,17 @@ export function FieldError({ message }: { message?: string | null }) {
   return <p className="mt-1.5 text-xs font-semibold text-[#DC2626]">{message}</p>;
 }
 
+const fieldBase =
+  'w-full rounded-xl border-[1.5px] bg-[var(--g-input-bg)] px-3.5 text-sm font-medium text-[var(--g-text)] placeholder:text-[var(--g-text-muted)] shadow-[2px_2px_0px_var(--g-shadow)] transition-all duration-150 focus:bg-[var(--g-input-focus-bg)] focus:border-[var(--g-border)] focus:outline-none focus:shadow-[3px_3px_0px_var(--g-shadow)]';
+
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }>(
   ({ className, hasError, ...props }, ref) => (
     <input
       ref={ref}
       className={cn(
-        'h-11 w-full rounded-xl border-[1.5px] bg-white px-3.5 text-sm font-medium text-[#0A0A0A] placeholder:text-[#737373] transition-colors',
-        'focus:border-[#0A0A0A] focus:bg-[#FEFCE8] focus:outline-none',
-        hasError ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#0A0A0A]/25 hover:border-[#0A0A0A]/60',
+        'h-11',
+        fieldBase,
+        hasError ? 'border-[#DC2626] bg-[var(--g-danger-bg)]' : 'border-[var(--g-border)]',
         className
       )}
       {...props}
@@ -38,9 +41,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        'min-h-[96px] w-full rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0A0A0A] placeholder:text-[#737373] transition-colors',
-        'focus:border-[#0A0A0A] focus:bg-[#FEFCE8] focus:outline-none',
-        hasError ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#0A0A0A]/25 hover:border-[#0A0A0A]/60',
+        'min-h-[96px] py-2.5',
+        fieldBase,
+        hasError ? 'border-[#DC2626] bg-[var(--g-danger-bg)]' : 'border-[var(--g-border)]',
         className
       )}
       {...props}
@@ -54,9 +57,9 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'h-11 w-full rounded-xl border-[1.5px] bg-white px-3.5 text-sm font-medium text-[#0A0A0A] transition-colors',
-        'focus:border-[#0A0A0A] focus:bg-[#FEFCE8] focus:outline-none',
-        hasError ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#0A0A0A]/25 hover:border-[#0A0A0A]/60',
+        'h-11',
+        fieldBase,
+        hasError ? 'border-[#DC2626] bg-[var(--g-danger-bg)]' : 'border-[var(--g-border)]',
         className
       )}
       {...props}
