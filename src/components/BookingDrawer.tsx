@@ -94,6 +94,22 @@ export function BookingDrawer({
     [selectedServices]
   );
   const tokenAmount = Math.round(totalAmount * TOKEN_PERCENTAGE * 100) / 100;
+  const remainingAmount = Math.max(0, Math.round((totalAmount - tokenAmount) * 100) / 100);
+
+  const quickDates = React.useMemo(() => {
+    const out: { value: string; label: string; sub: string }[] = [];
+    const base = new Date();
+    for (let i = 0; i < 4; i += 1) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const label =
+        i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short' });
+      const sub = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      out.push({ value, label, sub });
+    }
+    return out;
+  }, [open]);
 
   React.useEffect(() => {
     if (!open || !salon) return;
@@ -465,14 +481,14 @@ export function BookingDrawer({
                     className={cn(
                       'flex w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition cursor-pointer',
                       checked
-                        ? 'border-[#FACC15] bg-[#1F1A0D] shadow-[0_0_20px_rgba(250,204,21,0.12)]'
+                        ? 'border-[#FACC15] bg-gradient-to-br from-[#231E0E] via-[#17140B] to-[#12110C] shadow-[0_0_22px_rgba(250,204,21,0.16)]'
                         : 'border-white/10 bg-[#141414] hover:border-white/30'
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={cn(
-                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border',
+                          'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition',
                           checked
                             ? 'border-[#FACC15] bg-[#FACC15] text-[#0A0A0A]'
                             : 'border-white/25 bg-transparent'
@@ -487,7 +503,7 @@ export function BookingDrawer({
                         </div>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-sm font-bold text-[#FACC15]">
+                    <span className="shrink-0 rounded-lg border border-[#FACC15]/35 bg-[#1B1810] px-2.5 py-1 font-mono text-xs font-bold text-[#FACC15]">
                       {formatINR(svc.price)}
                     </span>
                   </button>
@@ -495,6 +511,8 @@ export function BookingDrawer({
               })}
             </div>
           )}
+
+          <PromoAdBanner className="mt-5" />
         </div>
       )}
 
@@ -503,6 +521,39 @@ export function BookingDrawer({
         <div className="space-y-5">
           <div>
             <DarkSectionHeading label="Preferred date" />
+
+            <div className="no-scrollbar mb-3 flex items-center gap-2 overflow-x-auto pb-1">
+              {quickDates.map((d) => {
+                const active = selectedDate === d.value;
+                return (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(d.value);
+                      setSelectedTime(null);
+                    }}
+                    className={cn(
+                      'flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-2 text-center transition cursor-pointer',
+                      active
+                        ? 'border-[#FACC15] bg-[#FACC15] font-bold text-[#0A0A0A] shadow-[0_0_16px_rgba(250,204,21,0.22)]'
+                        : 'border-white/15 bg-[#141414] font-semibold text-neutral-300 hover:border-white/35'
+                    )}
+                  >
+                    <span className="text-xs leading-tight">{d.label}</span>
+                    <span
+                      className={cn(
+                        'mt-0.5 font-mono text-[10px] leading-none',
+                        active ? 'text-[#0A0A0A]/80' : 'text-neutral-500'
+                      )}
+                    >
+                      {d.sub}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="relative">
               <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#FACC15]" />
               <input
@@ -521,6 +572,22 @@ export function BookingDrawer({
 
           <div>
             <DarkSectionHeading label={`Available slots (${totalDuration} min)`} />
+
+            <div className="mb-3 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-neutral-400">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border border-white/25 bg-[#141414]" />
+                Available
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#FACC15]">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#FACC15]" />
+                Selected
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-neutral-500">
+                <span className="h-2.5 w-2.5 rounded-sm border border-white/10 bg-[#101010]" />
+                Booked
+              </span>
+            </div>
+
             {loadingSlots ? (
               <div className="grid grid-cols-3 gap-2">
                 {Array.from({ length: 9 }).map((_, i) => (
@@ -562,6 +629,8 @@ export function BookingDrawer({
               </div>
             )}
           </div>
+
+          <PromoAdBanner className="mt-5" />
         </div>
       )}
 
@@ -598,10 +667,16 @@ export function BookingDrawer({
                 <span>Total Amount</span>
                 <span className="font-mono">{formatINR(totalAmount)}</span>
               </div>
-              <div className="flex justify-between text-sm font-bold text-[#FACC15]">
-                <span>20% Token Deposit Now</span>
-                <span className="font-mono">{formatINR(tokenAmount)}</span>
-              </div>
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 rounded-xl border border-[#FACC15]/35 bg-[#1D190F] px-3 py-2.5 text-xs">
+              <span className="rounded-md bg-[#FACC15]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FACC15]">
+                20%
+              </span>
+              <span className="text-neutral-200">
+                UPI Token Now: <strong className="text-[#FACC15]">{formatINR(tokenAmount)}</strong> · Pay{' '}
+                <span className="text-neutral-300">{formatINR(remainingAmount)} at Salon</span>
+              </span>
             </div>
           </div>
 
@@ -659,6 +734,8 @@ export function BookingDrawer({
               className="min-h-[88px] w-full rounded-xl border border-white/15 bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-neutral-500 focus:border-[#FACC15] focus:outline-none"
             />
           </div>
+
+          <PromoAdBanner className="mt-5" />
         </div>
       )}
     </Modal>
