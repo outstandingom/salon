@@ -569,3 +569,85 @@ drop policy if exists "device_tokens_delete_own" on public.device_tokens;
 create policy "device_tokens_delete_own"
   on public.device_tokens for delete
   using (user_id = public.current_app_user_id());
+
+-- =============================================================================
+-- 9. ADMIN ROLE HELPERS & RLS POLICIES (for /nom/int/admin dashboard)
+-- =============================================================================
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.users
+    where auth_uid = auth.uid()
+      and role = 'admin'
+  );
+$$;
+
+-- public.users admin policies
+drop policy if exists "users_admin_select_all" on public.users;
+create policy "users_admin_select_all"
+  on public.users for select
+  using (public.is_admin());
+
+drop policy if exists "users_admin_update_all" on public.users;
+create policy "users_admin_update_all"
+  on public.users for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- public.salons admin policies
+drop policy if exists "salons_admin_select_all" on public.salons;
+create policy "salons_admin_select_all"
+  on public.salons for select
+  using (public.is_admin());
+
+drop policy if exists "salons_admin_update_all" on public.salons;
+create policy "salons_admin_update_all"
+  on public.salons for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "salons_admin_delete_all" on public.salons;
+create policy "salons_admin_delete_all"
+  on public.salons for delete
+  using (public.is_admin());
+
+-- public.salon_services & barbers admin policies
+drop policy if exists "services_admin_all" on public.salon_services;
+create policy "services_admin_all"
+  on public.salon_services for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "barbers_admin_all" on public.barbers;
+create policy "barbers_admin_all"
+  on public.barbers for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- public.bookings & booking_services admin policies
+drop policy if exists "bookings_admin_all" on public.bookings;
+create policy "bookings_admin_all"
+  on public.bookings for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "booking_services_admin_select" on public.booking_services;
+create policy "booking_services_admin_select"
+  on public.booking_services for select
+  using (public.is_admin());
+
+-- public.device_tokens admin read (for broadcast push notifications)
+drop policy if exists "device_tokens_admin_select_all" on public.device_tokens;
+create policy "device_tokens_admin_select_all"
+  on public.device_tokens for select
+  using (public.is_admin());
+
+-- To promote your account to admin, run this once with YOUR email:
+-- update public.users set role = 'admin', account_type = 'admin' where email = 'you@example.com';
