@@ -15,7 +15,7 @@ export function Modal({
   footer,
   maxWidth = 'max-w-2xl',
   variant = 'center',
-  theme = 'dark',
+  theme = 'light',
 }: {
   open: boolean;
   onClose: () => void;
@@ -44,13 +44,16 @@ export function Modal({
 
   if (!open) return null;
 
-  const isDark = theme !== 'light';
+  const isDark = theme === 'dark';
 
   if (variant === 'drawer') {
     return (
       <div className="fixed inset-0 z-50 flex justify-end">
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-[3px]"
+          className={cn(
+            'fixed inset-0 backdrop-blur-[2px]',
+            isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/65'
+          )}
           onClick={onClose}
         />
         <div
@@ -60,30 +63,51 @@ export function Modal({
           className={cn(
             'relative z-10 flex h-full w-full max-w-lg flex-col shadow-2xl',
             isDark
-              ? 'border-l border-[#27272A] bg-[#0B0B0C] text-white'
-              : 'border-l-2 border-[#0B0B0C] bg-[#16161A] text-white'
+              ? 'border-l border-white/10 bg-[#0A0A0A] text-white'
+              : 'border-l-2 border-[#0A0A0A] bg-[#F7F7F5] text-[#0A0A0A]'
           )}
         >
-          <div className="flex items-center justify-between gap-4 border-b border-[#27272A] bg-[#0B0B0C] px-4 py-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
+          <div
+            className={cn(
+              'flex items-center justify-between gap-3 px-4 py-4 sm:px-5',
+              isDark
+                ? 'border-b border-white/10 bg-[#0A0A0A] text-white'
+                : 'border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] text-white'
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
               {onBack && (
                 <button
                   type="button"
                   onClick={onBack}
                   aria-label="Go back"
-                  className="gloomi-interactive flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-[#16161A] cursor-pointer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-200 transition hover:bg-white/10 hover:text-white cursor-pointer"
                 >
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               )}
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold tracking-tight text-white truncate">
+                <h2
+                  className={cn(
+                    'font-display font-bold tracking-tight truncate',
+                    isDark ? 'text-[19px] text-white' : 'text-lg text-[#FACC15]'
+                  )}
+                >
                   {title}
                 </h2>
                 {subtitleNode ? (
                   <div className="truncate">{subtitleNode}</div>
                 ) : (
-                  subtitle && <p className="mt-1 text-xs text-[#9CA3AF] truncate">{subtitle}</p>
+                  subtitle && (
+                    <p
+                      className={cn(
+                        'mt-0.5 text-xs truncate',
+                        isDark ? 'text-neutral-400' : 'text-neutral-300'
+                      )}
+                    >
+                      {subtitle}
+                    </p>
+                  )
                 )}
               </div>
             </div>
@@ -91,14 +115,28 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close panel"
-              className="gloomi-interactive flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#27272A] bg-[#16161A] text-[#9CA3AF] hover:border-[#F5C400] hover:text-[#F5C400] cursor-pointer"
+              className={cn(
+                'flex shrink-0 items-center justify-center transition cursor-pointer',
+                isDark
+                  ? 'h-10 w-10 rounded-full border border-white/15 bg-[#161616] text-neutral-300 hover:border-[#FACC15] hover:text-[#FACC15]'
+                  : 'h-9 w-9 rounded-xl border border-[#FACC15]/40 bg-[#1A1A1A] text-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]'
+              )}
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto bg-[#0B0B0C] p-4 sm:p-6">{children}</div>
+          <div className={cn('flex-1 overflow-y-auto', isDark ? 'bg-[#0A0A0A] px-4 py-5 sm:px-5' : 'p-5')}>
+            {children}
+          </div>
           {footer && (
-            <div className="border-t border-[#27272A] bg-[#0B0B0C] p-4 sm:px-6 pb-safe">
+            <div
+              className={cn(
+                'pb-safe',
+                isDark
+                  ? 'border-t border-white/10 bg-[#0A0A0A] px-4 py-4 sm:px-5'
+                  : 'border-t-[1.5px] border-[#0A0A0A] bg-white px-5 py-3.5'
+              )}
+            >
               {footer}
             </div>
           )}
@@ -110,7 +148,10 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-[3px]"
+        className={cn(
+          'fixed inset-0 backdrop-blur-[2px]',
+          isDark ? 'bg-black/80' : 'bg-[#0A0A0A]/65'
+        )}
         onClick={onClose}
       />
       <div
@@ -118,31 +159,51 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl sm:rounded-2xl border border-[#27272A] bg-[#16161A] text-white shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden',
+          'relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden',
+          isDark
+            ? 'border border-white/15 bg-[#121212] text-white shadow-[0_0_40px_rgba(0,0,0,0.8)]'
+            : 'border-[1.5px] border-[#0A0A0A] bg-white shadow-[6px_6px_0px_#0A0A0A]',
           maxWidth
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#27272A] bg-[#0B0B0C] px-6 py-4">
+        <div
+          className={cn(
+            'flex items-start justify-between gap-3 px-5 py-4 text-white',
+            isDark ? 'border-b border-white/10 bg-[#0E0E0E]' : 'border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A]'
+          )}
+        >
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#F5C400] truncate">{title}</h2>
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#FACC15] truncate">{title}</h2>
             {subtitleNode ? (
               subtitleNode
             ) : (
-              subtitle && <p className="mt-1 text-xs text-[#9CA3AF]">{subtitle}</p>
+              subtitle && <p className={cn('mt-0.5 text-xs', isDark ? 'text-neutral-400' : 'text-neutral-300')}>{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="gloomi-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#27272A] bg-[#16161A] text-[#9CA3AF] hover:border-[#F5C400] hover:text-[#F5C400] cursor-pointer"
+            className={cn(
+              'flex shrink-0 items-center justify-center transition cursor-pointer',
+              isDark
+                ? 'h-9 w-9 rounded-full border border-white/15 bg-[#1A1A1A] text-neutral-300 hover:border-[#FACC15] hover:text-[#FACC15]'
+                : 'h-9 w-9 rounded-xl border border-[#FACC15]/40 bg-[#1A1A1A] text-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]'
+            )}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto p-5">{children}</div>
         {footer && (
-          <div className="border-t border-[#27272A] bg-[#0B0B0C] px-6 py-4 pb-safe">{footer}</div>
+          <div
+            className={cn(
+              'px-5 py-3.5 pb-safe',
+              isDark ? 'border-t border-white/10 bg-[#0E0E0E]' : 'border-t-[1.5px] border-[#E5E5E0] bg-[#F7F7F5]'
+            )}
+          >
+            {footer}
+          </div>
         )}
       </div>
     </div>

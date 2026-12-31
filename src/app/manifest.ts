@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Discover nearby salons, pick your barber, and book appointments instantly.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0B0B0C',
-    theme_color: '#F5C400',
+    background_color: '#0A0A0A',
+    theme_color: '#FACC15',
     icons: [
       {
         src: '/icon.svg',

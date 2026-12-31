@@ -69,7 +69,7 @@ export default function NearbyMap({
     L.marker([center.lat, center.lng], { icon: userIcon })
       .addTo(group)
       .bindPopup(
-        '<div style="padding:8px 12px;font-weight:700;font-size:12px;background:#16161A;color:#F5C400;">Your Current Location</div>'
+        '<div style="padding:10px 12px;font-weight:700;font-size:12px;background:#0A0A0A;color:#FACC15;">Your Current Location</div>'
       );
 
     const bounds: L.LatLngExpression[] = [[center.lat, center.lng]];
@@ -84,23 +84,23 @@ export default function NearbyMap({
 
       const salonIcon = L.divIcon({
         className: '',
-        html: `<div style="width:32px;height:32px;border-radius:10px;background:#16161A;border:2px solid #F5C400;color:#F5C400;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.6);">✂</div>`,
+        html: `<div style="width:32px;height:32px;border-radius:10px;background:#0A0A0A;border:2px solid #FACC15;color:#FACC15;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:2px 2px 0 #0A0A0A;">✂</div>`,
         iconSize: [32, 32],
         iconAnchor: [16, 16],
       });
 
       const popupEl = document.createElement('div');
       popupEl.innerHTML = `
-        <div style="background:#16161A;color:#FFFFFF;">
-          <img src="${salon.image_url || DEFAULT_SALON_IMAGE}" alt="${salon.name}" style="width:100%;height:108px;object-fit:cover;display:block;border-bottom:1px solid #27272A;" />
-          <div style="padding:12px;">
-            <div style="font-weight:800;font-size:13px;line-height:1.2;color:#FFFFFF;">${salon.name}</div>
-            <div style="font-size:11px;color:#9CA3AF;margin-top:4px;">${salon.address}, ${salon.city}</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;font-weight:700;">
-              <span style="background:#0B0B0C;border:1px solid #27272A;color:#F5C400;border-radius:999px;padding:2px 8px;">★ ${Number(salon.rating ?? 4.5).toFixed(1)}</span>
-              ${typeof salon.dist_km === 'number' ? `<span style="color:#F5C400;">${salon.dist_km.toFixed(1)} km away</span>` : ''}
+        <div style="background:#fff;color:#0A0A0A;">
+          <img src="${salon.image_url || DEFAULT_SALON_IMAGE}" alt="${salon.name}" style="width:100%;height:105px;object-fit:cover;display:block;border-bottom:1.5px solid #0A0A0A;" />
+          <div style="padding:10px 12px;">
+            <div style="font-weight:800;font-size:13px;line-height:1.2;">${salon.name}</div>
+            <div style="font-size:11px;color:#525252;margin-top:3px;">${salon.address}, ${salon.city}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:700;">
+              <span style="background:#FEF9C3;border:1px solid #0A0A0A;border-radius:999px;padding:1px 7px;">★ ${Number(salon.rating ?? 4.5).toFixed(1)}</span>
+              ${typeof salon.dist_km === 'number' ? `<span style="color:#0A0A0A;">${salon.dist_km.toFixed(1)} km away</span>` : ''}
             </div>
-            <button type="button" data-book="${salon.id}" style="margin-top:10px;width:100%;background:#F5C400;color:#0B0B0C;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
+            <button type="button" data-book="${salon.id}" style="margin-top:8px;width:100%;background:#FACC15;color:#0A0A0A;border:1.5px solid #0A0A0A;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
           </div>
         </div>
       `;
@@ -133,7 +133,7 @@ export default function NearbyMap({
   return (
     <div
       ref={containerRef}
-      className="h-[440px] w-full rounded-2xl border border-[#27272A] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:h-[540px]"
+      className="h-[440px] w-full rounded-2xl border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] sm:h-[540px]"
     />
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
@@ -13,10 +13,9 @@ const inter = Inter({
   display: 'swap',
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-plus-jakarta',
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
@@ -29,18 +28,18 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Gloomi — Book Top Salons Instantly',
   description:
-    'Discover nearby salons on the live map, pick your favorite barber, book time slots, and manage your salon studio — all in one crisp dark obsidian & yellow platform.',
+    'Discover nearby salons on the live map, pick your favorite barber, book time slots, and manage your salon studio — all in one crisp yellow & black platform.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B0B0C',
+  themeColor: '#0A0A0A',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body>
         <ToastProvider>
           <AuthProvider>

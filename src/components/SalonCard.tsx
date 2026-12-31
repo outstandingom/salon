@@ -34,10 +34,10 @@ function SalonCardInner({
           onDetails(salon);
         }
       }}
-      className="gloomi-interactive group flex overflow-hidden rounded-2xl border border-[#27272A] bg-[#16161A] text-white hover:border-[#F5C400]/55 hover:shadow-[0_12px_32px_rgba(0,0,0,0.5)] cursor-pointer"
+      className="group flex overflow-hidden rounded-2xl border border-white/10 bg-[#141414] text-white transition duration-150 hover:border-[#FACC15]/45 cursor-pointer"
     >
       {/* Left Image */}
-      <div className="relative w-[128px] shrink-0 overflow-hidden bg-[#0B0B0C] sm:w-[144px]">
+      <div className="relative w-[124px] shrink-0 overflow-hidden bg-[#1C1C1C] sm:w-[144px]">
         <img
           src={imgSrc}
           alt={salon.name}
@@ -48,45 +48,45 @@ function SalonCardInner({
 
         <div className="absolute left-2 top-2">
           {open ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#22C55E] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0B0B0C] shadow-sm">
+            <span className="inline-flex items-center rounded-full bg-[#FACC15] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0A0A0A] shadow-sm">
               OPEN NOW
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-full border border-[#27272A] bg-[#0B0B0C]/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#9CA3AF]">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-300">
               CLOSED
             </span>
           )}
         </div>
 
         {typeof salon.dist_km === 'number' && (
-          <span className="absolute bottom-2 left-2 rounded-full border border-[#27272A] bg-[#0B0B0C]/85 px-2 py-0.5 text-[10px] font-bold text-[#F5C400] backdrop-blur-sm">
+          <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-bold text-[#FACC15] backdrop-blur-sm">
             {salon.dist_km.toFixed(1)} km
           </span>
         )}
       </div>
 
-      {/* Right Content (strict 8pt spacing) */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-4">
-        <div className="space-y-2">
+      {/* Right Content */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3.5">
+        <div className="space-y-1.5">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-display text-base font-bold leading-snug text-white line-clamp-2 sm:text-lg">
+            <h3 className="font-display text-[17px] font-bold leading-snug text-white line-clamp-2">
               {salon.name}
             </h3>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#27272A] bg-[#0B0B0C] px-2 py-1 text-[11px] whitespace-nowrap">
-              <Star className="h-3 w-3 fill-[#F5C400] text-[#F5C400]" />
-              <span className="font-bold text-[#F5C400]">{Number(salon.rating ?? 4.5).toFixed(1)}</span>
-              {isViral && <span className="hidden text-[#9CA3AF] sm:inline">· Viral</span>}
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-[#1F1F1F] px-2.5 py-1 text-[11px] whitespace-nowrap">
+              <Star className="h-3 w-3 fill-[#FACC15] text-[#FACC15]" />
+              <span className="font-bold text-[#FACC15]">{Number(salon.rating ?? 4.5).toFixed(1)}</span>
+              {isViral && <span className="hidden text-neutral-400 sm:inline">· Viral</span>}
             </span>
           </div>
 
-          <p className="truncate text-xs text-[#9CA3AF]">
+          <p className="truncate text-xs text-neutral-400">
             {salon.address}, {salon.city}
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2">
-          <span className="truncate text-xs text-[#9CA3AF]">
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="truncate text-xs text-neutral-400">
             {open ? 'Slots available in 15 mins' : `Opens ${formatTime(salon.opening_time)}`}
           </span>
 
@@ -96,7 +96,7 @@ function SalonCardInner({
               e.stopPropagation();
               onBook(salon);
             }}
-            className="gloomi-interactive shrink-0 rounded-xl border border-[#F5C400]/75 bg-[#F5C400]/10 px-4 py-2 text-xs font-bold text-[#F5C400] hover:bg-[#F5C400] hover:text-[#0B0B0C] hover:shadow-[0_0_20px_rgba(245,196,0,0.28)] cursor-pointer"
+            className="shrink-0 rounded-xl border border-[#FACC15]/75 bg-[#FACC15]/10 px-3.5 py-1.5 text-xs font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
           >
             Book Slot
           </button>

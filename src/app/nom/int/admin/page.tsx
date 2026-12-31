@@ -348,7 +348,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
         <EmptyState
-          icon={<Ban className="h-6 w-6 text-[#EF4444]" />}
+          icon={<Ban className="h-6 w-6 text-[#DC2626]" />}
           title="403 — Access Restricted"
           description={`Signed in as ${authUser.email} (role: ${appUser?.role ?? 'customer'}). Only accounts with role = 'admin' can open /nom/int/admin.`}
           action={
@@ -372,14 +372,14 @@ export default function AdminDashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       {/* Admin Header */}
-      <div className="mb-6 flex flex-col gap-4 rounded-3xl border border-[#27272A] bg-[#0B0B0C] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-4 rounded-3xl border-2 border-[#0A0A0A] bg-[#0A0A0A] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C400] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0B0B0C]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0A0A0A]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Gloomi Internal Admin
           </span>
           <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
-            Command <span className="text-[#F5C400]">Console</span>
+            Command <span className="text-[#FACC15]">Console</span>
           </h1>
           <p className="mt-1 font-mono text-xs text-neutral-400">
             /nom/int/admin · {appUser?.email}
@@ -392,7 +392,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {errorMsg && (
-        <div className="mb-6 rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/15 px-4 py-3 text-sm font-semibold text-[#FCA5A5]">
+        <div className="mb-6 rounded-2xl border-2 border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#991B1B]">
           {errorMsg}
         </div>
       )}
@@ -405,10 +405,10 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              'gloomi-interactive inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
+              'inline-flex items-center gap-2 rounded-xl border-[1.5px] px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer',
               tab === id
-                ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C] shadow-[0_0_20px_rgba(245,196,0,0.22)]'
-                : 'border-[#27272A] bg-[#16161A] text-white hover:border-[#F5C400]/50'
+                ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A]'
+                : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
             )}
           >
             <Icon className="h-4 w-4" />
@@ -438,13 +438,13 @@ export default function AdminDashboardPage() {
             <Card>
               <CardBody className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-white">Pending Salon Approvals</h2>
+                  <h2 className="font-display text-lg font-bold text-[#0A0A0A]">Pending Salon Approvals</h2>
                   <Button variant="outline" size="sm" onClick={() => setTab('salons')}>
                     View All
                   </Button>
                 </div>
                 {salons.filter((s) => s.status === 'pending').length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-[#27272A] p-5 text-center text-xs text-[#9CA3AF]">
+                  <p className="rounded-xl border border-dashed border-[#0A0A0A]/25 p-5 text-center text-xs text-[#737373]">
                     All salons are reviewed. No pending approvals!
                   </p>
                 ) : (
@@ -455,11 +455,11 @@ export default function AdminDashboardPage() {
                       .map((s) => (
                         <div
                           key={s.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27272A] bg-[#1E1E24] p-3"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FEFCE8] p-3"
                         >
                           <div>
-                            <div className="font-bold text-sm text-white">{s.name}</div>
-                            <div className="text-xs text-[#9CA3AF]">
+                            <div className="font-bold text-sm text-[#0A0A0A]">{s.name}</div>
+                            <div className="text-xs text-[#525252]">
                               {s.city} · {s.contact_name} {s.registration_utr ? `· UTR ${s.registration_utr}` : ''}
                             </div>
                           </div>
@@ -491,24 +491,24 @@ export default function AdminDashboardPage() {
             <Card>
               <CardBody className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-white">Recent Bookings</h2>
+                  <h2 className="font-display text-lg font-bold text-[#0A0A0A]">Recent Bookings</h2>
                   <Button variant="outline" size="sm" onClick={() => setTab('bookings')}>
                     Manage
                   </Button>
                 </div>
                 {bookings.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-[#27272A] p-5 text-center text-xs text-[#9CA3AF]">
+                  <p className="rounded-xl border border-dashed border-[#0A0A0A]/25 p-5 text-center text-xs text-[#737373]">
                     No bookings placed yet.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#27272A] overflow-hidden rounded-xl border border-[#27272A]">
+                  <div className="divide-y divide-[#0A0A0A]/10 overflow-hidden rounded-xl border-[1.5px] border-[#0A0A0A]">
                     {bookings.slice(0, 6).map((b) => (
-                      <div key={b.id} className="flex items-center justify-between gap-3 bg-[#16161A] px-3.5 py-2.5 text-xs">
+                      <div key={b.id} className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 text-xs">
                         <div className="min-w-0">
-                          <div className="font-bold text-white truncate">
+                          <div className="font-bold text-[#0A0A0A] truncate">
                             {shortBookingId(b.id)} · {b.customer_name}
                           </div>
-                          <div className="text-[#9CA3AF] truncate">
+                          <div className="text-[#525252] truncate">
                             {b.salons?.name || 'Salon'} · {formatBookingDate(b.booking_date)} {formatTime(b.booking_time)}
                           </div>
                         </div>
@@ -531,7 +531,7 @@ export default function AdminDashboardPage() {
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
               <Input
                 placeholder="Search salon, city, owner, UTR..."
                 value={salonQuery}
@@ -546,10 +546,10 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={() => setSalonFilter(st)}
                   className={cn(
-                    'gloomi-interactive rounded-full border px-3 py-1 text-xs font-bold uppercase cursor-pointer',
+                    'rounded-full border-[1.5px] px-3 py-1 text-xs font-bold uppercase cursor-pointer',
                     salonFilter === st
-                      ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C]'
-                      : 'border-[#27272A] bg-[#16161A] text-white hover:border-[#F5C400]/50'
+                      ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15]'
+                      : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A]'
                   )}
                 >
                   {st}
@@ -571,7 +571,7 @@ export default function AdminDashboardPage() {
                   <CardBody className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-lg font-bold text-white">{s.name}</h3>
+                        <h3 className="font-display text-lg font-bold text-[#0A0A0A]">{s.name}</h3>
                         <Badge variant={salonBadge(s.status)}>{s.status}</Badge>
                         {s.registration_utr && (
                           <Badge variant="outline" className="font-mono">
@@ -579,10 +579,10 @@ export default function AdminDashboardPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-[#9CA3AF]">
+                      <p className="text-xs text-[#525252]">
                         {s.address}, {s.city} · Owner: <strong>{s.contact_name}</strong> ({s.contact_phone})
                       </p>
-                      <p className="text-xs text-[#9CA3AF] font-mono">
+                      <p className="text-xs text-[#737373] font-mono">
                         UPI: {s.upi_id || '—'} · Email: {s.contact_email}
                       </p>
                     </div>
@@ -629,7 +629,7 @@ export default function AdminDashboardPage() {
       {tab === 'users' && (
         <div className="space-y-4">
           <div className="relative max-w-md">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
             <Input
               placeholder="Search name, email, or phone..."
               value={userQuery}
@@ -641,7 +641,7 @@ export default function AdminDashboardPage() {
           <Card>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b-[1.5px] border-[#27272A] bg-[#0B0B0C] text-[#F5C400] uppercase tracking-wider">
+                <thead className="border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15] uppercase tracking-wider">
                   <tr>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Email / Phone</th>
@@ -649,15 +649,15 @@ export default function AdminDashboardPage() {
                     <th className="px-4 py-3">Role</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A]">
+                <tbody className="divide-y divide-[#0A0A0A]/10">
                   {filteredUsers.map((u) => (
-                    <tr key={u.id} className="bg-[#16161A] hover:bg-[#1E1E24]">
-                      <td className="px-4 py-3 font-bold text-white">{u.full_name}</td>
+                    <tr key={u.id} className="bg-white hover:bg-[#FEFCE8]">
+                      <td className="px-4 py-3 font-bold text-[#0A0A0A]">{u.full_name}</td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-white">{u.email}</div>
-                        <div className="text-[#9CA3AF]">{u.phone || '—'}</div>
+                        <div className="font-semibold text-[#0A0A0A]">{u.email}</div>
+                        <div className="text-[#737373]">{u.phone || '—'}</div>
                       </td>
-                      <td className="px-4 py-3 text-[#9CA3AF]">{formatBookingDate(u.created_at)}</td>
+                      <td className="px-4 py-3 text-[#525252]">{formatBookingDate(u.created_at)}</td>
                       <td className="px-4 py-3">
                         <Select
                           value={u.role}
@@ -689,10 +689,10 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={() => setBookingFilter(st)}
                 className={cn(
-                  'gloomi-interactive rounded-full border px-3 py-1 text-xs font-bold uppercase cursor-pointer',
+                  'rounded-full border-[1.5px] px-3 py-1 text-xs font-bold uppercase cursor-pointer',
                   bookingFilter === st
-                    ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C]'
-                    : 'border-[#27272A] bg-[#16161A] text-white hover:border-[#F5C400]/50'
+                    ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15]'
+                    : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A]'
                 )}
               >
                 {st.replace('_', ' ')}
@@ -703,7 +703,7 @@ export default function AdminDashboardPage() {
           <Card>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b-[1.5px] border-[#27272A] bg-[#0B0B0C] text-[#F5C400] uppercase tracking-wider">
+                <thead className="border-b-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] text-[#FACC15] uppercase tracking-wider">
                   <tr>
                     <th className="px-4 py-3">Booking</th>
                     <th className="px-4 py-3">Salon &amp; Stylist</th>
@@ -712,26 +712,26 @@ export default function AdminDashboardPage() {
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A]">
+                <tbody className="divide-y divide-[#0A0A0A]/10">
                   {filteredBookings.map((b) => (
-                    <tr key={b.id} className="bg-[#16161A] hover:bg-[#1E1E24]">
+                    <tr key={b.id} className="bg-white hover:bg-[#FEFCE8]">
                       <td className="px-4 py-3">
-                        <div className="font-mono font-bold text-white">{shortBookingId(b.id)}</div>
-                        <div className="text-[#9CA3AF]">
+                        <div className="font-mono font-bold text-[#0A0A0A]">{shortBookingId(b.id)}</div>
+                        <div className="text-[#525252]">
                           {formatBookingDate(b.booking_date)} · {formatTime(b.booking_time)}
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-bold text-white">{b.salons?.name || '—'}</div>
-                        <div className="text-[#9CA3AF]">{b.barbers?.name || 'Any stylist'}</div>
+                        <div className="font-bold text-[#0A0A0A]">{b.salons?.name || '—'}</div>
+                        <div className="text-[#737373]">{b.barbers?.name || 'Any stylist'}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-white">{b.customer_name}</div>
-                        <div className="text-[#9CA3AF]">{b.customer_phone}</div>
+                        <div className="font-semibold text-[#0A0A0A]">{b.customer_name}</div>
+                        <div className="text-[#737373]">{b.customer_phone}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-mono font-bold text-white">{formatINR(b.total_amount)}</div>
-                        <div className="font-mono text-[#9CA3AF]">{b.token_utr || 'No UTR'}</div>
+                        <div className="font-mono font-bold text-[#0A0A0A]">{formatINR(b.total_amount)}</div>
+                        <div className="font-mono text-[#737373]">{b.token_utr || 'No UTR'}</div>
                       </td>
                       <td className="px-4 py-3">
                         <Select
@@ -761,15 +761,15 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Card className="lg:col-span-7">
             <CardBody>
-              <h2 className="font-display text-lg font-bold text-white">
+              <h2 className="font-display text-lg font-bold text-[#0A0A0A]">
                 Send Firebase Push Notification
               </h2>
-              <p className="mt-1 text-xs text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[#525252]">
                 Deliver real-time alerts to the <strong>Gloomi</strong> Android app via FCM HTTP v1.
               </p>
 
               {!stats?.fcmConfigured && (
-                <div className="mt-4 rounded-xl border border-[#F5C400]/40 bg-[#F5C400]/15 px-3.5 py-2.5 text-xs font-semibold text-[#F5C400]">
+                <div className="mt-4 rounded-xl border-[1.5px] border-[#F59E0B] bg-[#FEF3C7] px-3.5 py-2.5 text-xs font-semibold text-[#92400E]">
                   Set <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> in Vercel Secret env vars to enable live FCM delivery.
                 </div>
               )}
@@ -831,14 +831,14 @@ export default function AdminDashboardPage() {
               <div className="font-display text-3xl font-bold text-white">
                 {stats?.pushDevices ?? 0} <span className="text-base font-medium text-neutral-400">devices</span>
               </div>
-              <p className="text-xs leading-relaxed text-[#9CA3AF]">
+              <p className="text-xs leading-relaxed text-neutral-300">
                 Android phones automatically register their FCM token here as soon as a user logs in inside the{' '}
                 <strong>Gloomi</strong> app.
               </p>
-              <div className="rounded-xl border border-[#27272A] bg-[#0B0B0C] p-3.5 text-xs space-y-1.5">
+              <div className="rounded-xl border border-[#262626] bg-[#141414] p-3.5 text-xs space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Firebase Project</span>
-                  <span className="font-mono text-[#F5C400]">gloomi-a41fa</span>
+                  <span className="font-mono text-[#FACC15]">gloomi-a41fa</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Server Key</span>
@@ -869,8 +869,8 @@ export default function AdminDashboardPage() {
           </div>
         }
       >
-        <p className="text-sm text-[#D1D5DB]">
-          Are you sure you want to permanently remove <strong className="text-white">{salonToDelete?.name}</strong>{' '}
+        <p className="text-sm text-[#404040]">
+          Are you sure you want to permanently remove <strong className="text-[#0A0A0A]">{salonToDelete?.name}</strong>{' '}
           along with its services, barbers, and bookings?
         </p>
       </Modal>
@@ -892,15 +892,13 @@ function KpiCard({
   return (
     <div
       className={cn(
-        'rounded-2xl border p-4',
-        highlight
-          ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C] shadow-[0_0_24px_rgba(245,196,0,0.2)]'
-          : 'border-[#27272A] bg-[#16161A] text-white'
+        'rounded-2xl border-[1.5px] border-[#0A0A0A] p-4 shadow-[3px_3px_0px_#0A0A0A]',
+        highlight ? 'bg-[#FACC15] text-[#0A0A0A]' : 'bg-white text-[#0A0A0A]'
       )}
     >
       <div className="flex items-center justify-between">
-        <span className={cn('text-[10px] font-bold uppercase tracking-wider', highlight ? 'text-[#0B0B0C]/75' : 'text-[#9CA3AF]')}>{label}</span>
-        <span className={cn('rounded-lg p-1.5', highlight ? 'bg-[#0B0B0C] text-[#F5C400]' : 'bg-[#F5C400]/15 text-[#F5C400]')}>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[#525252]">{label}</span>
+        <span className={cn('rounded-lg p-1.5', highlight ? 'bg-[#0A0A0A] text-[#FACC15]' : 'bg-[#FEF9C3] text-[#0A0A0A]')}>
           {icon}
         </span>
       </div>

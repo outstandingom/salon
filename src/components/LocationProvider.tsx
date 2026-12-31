@@ -290,10 +290,9 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         onClose={() => setLocationModalOpen(false)}
         title="Choose Your Location"
         subtitle={`Showing viral & nearby salons within ${DEFAULT_RADIUS_KM} km of your selected area`}
-        theme="dark"
         maxWidth="max-w-md"
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           <Button
             type="button"
             variant="primary"
@@ -306,14 +305,14 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
           </Button>
 
           {location.source !== 'none' && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F5C400]/45 bg-[#F5C400]/10 px-4 py-2 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FEF9C3] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#22C55E]" aria-hidden="true" />
-                <span className="font-bold text-white truncate">
+                <MapPin className="h-4 w-4 shrink-0 text-[#0A0A0A]" />
+                <span className="font-bold text-[#0A0A0A] truncate">
                   Active: {location.label || location.city}
                 </span>
               </div>
-              <span className="shrink-0 rounded-full bg-[#F5C400] px-2 py-0.5 text-[10px] font-bold uppercase text-[#0B0B0C]">
+              <span className="shrink-0 rounded-full bg-[#0A0A0A] px-2 py-0.5 text-[10px] font-bold uppercase text-[#FACC15]">
                 {location.source === 'gps' ? 'GPS' : 'City'}
               </span>
             </div>
@@ -323,16 +322,16 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
             <Label htmlFor="manual-city-input">Or enter your city</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
                 <Input
                   id="manual-city-input"
                   value={cityInput}
                   onChange={(e) => setCityInput(e.target.value)}
                   placeholder="e.g. Bhopal, Indore, Delhi..."
-                  className="pl-10"
+                  className="pl-9"
                 />
               </div>
-              <Button type="submit" variant="yellow-outline" disabled={!cityInput.trim()}>
+              <Button type="submit" variant="dark" disabled={!cityInput.trim()}>
                 Set
               </Button>
             </div>
@@ -340,7 +339,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
 
           {availableCities.length > 0 && (
             <div>
-              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">
+              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#525252]">
                 Available Salon Cities
               </div>
               <div className="flex flex-wrap gap-2">
@@ -352,10 +351,10 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={() => setManualCity(city)}
                       className={cn(
-                        'gloomi-interactive inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold cursor-pointer',
+                        'inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1.5 text-xs font-bold transition cursor-pointer',
                         active
-                          ? 'border-[#F5C400] bg-[#F5C400] text-[#0B0B0C] shadow-[0_0_16px_rgba(245,196,0,0.25)]'
-                          : 'border-[#27272A] bg-[#0B0B0C] text-[#9CA3AF] hover:border-[#F5C400]/60 hover:text-white'
+                          ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]'
+                          : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#FEFCE8]'
                       )}
                     >
                       {active && <Check className="h-3 w-3" strokeWidth={3} />}

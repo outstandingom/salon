@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Loader2, Check } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'ghost' | 'danger' | 'yellow-outline';
@@ -11,56 +11,39 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
-  success?: boolean;
   fullWidth?: boolean;
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#F5C400] text-[#0B0B0C] border border-[#F5C400] hover:bg-[#E0B200] hover:shadow-[0_0_24px_rgba(245,196,0,0.3)]',
+    'bg-[#FACC15] text-[#0A0A0A] border-[1.5px] border-[#0A0A0A] shadow-[2.5px_2.5px_0px_#0A0A0A] hover:bg-[#EAB308] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#0A0A0A]',
   dark:
-    'bg-[#16161A] text-white border border-[#27272A] hover:border-[#F5C400]/60 hover:bg-[#1E1E24]',
+    'bg-[#0A0A0A] text-[#FACC15] border-[1.5px] border-[#0A0A0A] shadow-[2.5px_2.5px_0px_#FACC15] hover:bg-[#1C1C1C] active:translate-x-[1px] active:translate-y-[1px]',
   outline:
-    'bg-[#16161A] text-white border border-[#27272A] hover:border-[#F5C400]/70 hover:text-[#F5C400]',
+    'bg-white text-[#0A0A0A] border-[1.5px] border-[#0A0A0A] hover:bg-[#FEF9C3] active:bg-[#FEF08A]',
   'yellow-outline':
-    'bg-[#F5C400]/10 text-[#F5C400] border border-[#F5C400]/60 hover:bg-[#F5C400] hover:text-[#0B0B0C] hover:shadow-[0_0_20px_rgba(245,196,0,0.25)]',
-  ghost:
-    'bg-transparent text-[#9CA3AF] border border-transparent hover:bg-white/8 hover:text-white',
+    'bg-transparent text-[#FACC15] border-[1.5px] border-[#FACC15] hover:bg-[#FACC15] hover:text-[#0A0A0A]',
+  ghost: 'bg-transparent text-[#0A0A0A] border border-transparent hover:bg-[#0A0A0A]/5',
   danger:
-    'bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/50 hover:bg-[#EF4444] hover:text-white',
+    'bg-[#DC2626] text-white border-[1.5px] border-[#0A0A0A] hover:bg-[#B91C1C]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-xs font-bold rounded-xl gap-2',
-  md: 'h-11 px-4 text-sm font-bold rounded-xl gap-2',
-  lg: 'h-12 px-6 text-sm font-extrabold rounded-2xl gap-2',
+  sm: 'h-9 px-3.5 text-xs font-semibold rounded-lg gap-1.5',
+  md: 'h-11 px-4.5 text-sm font-semibold rounded-xl gap-2',
+  lg: 'h-12 px-6 text-sm font-bold rounded-xl gap-2',
   icon: 'h-10 w-10 rounded-xl justify-center p-0',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className,
-      variant = 'primary',
-      size = 'md',
-      loading = false,
-      success = false,
-      fullWidth = false,
-      disabled,
-      children,
-      ...props
-    },
-    ref
-  ) => {
+  ({ className, variant = 'primary', size = 'md', loading = false, fullWidth = false, disabled, children, ...props }, ref) => {
     return (
       <button
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'gloomi-interactive inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none disabled:opacity-50 disabled:pointer-events-none',
-          success
-            ? 'bg-[#22C55E] text-[#0B0B0C] border border-[#22C55E] shadow-[0_0_24px_rgba(34,197,94,0.35)]'
-            : variantClasses[variant],
+          'inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 cursor-pointer select-none disabled:opacity-55 disabled:pointer-events-none',
+          variantClasses[variant],
           sizeClasses[size],
           fullWidth && 'w-full',
           className
@@ -68,7 +51,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin shrink-0" />}
-        {!loading && success && <Check className="h-4 w-4 shrink-0" strokeWidth={3} />}
         {children}
       </button>
     );
