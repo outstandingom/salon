@@ -20,7 +20,7 @@ import { useLocation } from './LocationProvider';
 import { cn, isMerchant } from '@/lib/utils';
 
 export function BrandLogo({ inverted = false, size = 'md' }: { inverted?: boolean; size?: 'sm' | 'md' | 'lg' }) {
-  const iconBox = size === 'sm' ? 'h-8 w-8 rounded-lg' : size === 'lg' ? 'h-11 w-11 rounded-xl' : 'h-9 w-9 rounded-xl';
+  const iconBox = size === 'sm' ? 'h-8 w-8 rounded-lg' : size === 'lg' ? 'h-11 w-11 rounded-2xl' : 'h-10 w-10 rounded-xl';
   const iconCls = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-6 w-6' : 'h-5 w-5';
   const textCls = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg';
 
@@ -37,8 +37,8 @@ export function BrandLogo({ inverted = false, size = 'md' }: { inverted?: boolea
       >
         <Scissors className={iconCls} strokeWidth={2.4} />
       </span>
-      <span className={cn('font-display font-bold tracking-tight leading-none', textCls, inverted ? 'text-white' : 'text-[#0A0A0A]')}>
-        Gloo<span className="text-[#FACC15]">mi</span>
+      <span className={cn('font-display font-bold tracking-tight leading-none', textCls, inverted ? 'text-[#FACC15]' : 'text-[#0A0A0A]')}>
+        Gloomi
       </span>
     </span>
   );
@@ -56,6 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { appUser, authUser, configured, loading } = useAuth();
   const { location, locating, setLocationModalOpen } = useLocation();
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/reset-password';
+  const isHome = pathname === '/';
   const partner = isMerchant(appUser);
 
   if (isAuthPage) {
@@ -68,37 +69,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F7F5]">
+    <div className={cn('flex min-h-screen flex-col', isHome ? 'bg-[#0A0A0A] text-white' : 'bg-[#F7F7F5]')}>
       {!configured && <SetupBanner />}
 
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b-2 border-[#FACC15] bg-[#0A0A0A] text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link href="/" className="shrink-0 focus:outline-none">
-              <BrandLogo inverted />
+      {/* Sticky Top Header (exact mockup left brand + stacked location + right gold avatar tile) */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/95 text-white backdrop-blur-md">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Left: Yellow Icon + Stacked Brand & Location */}
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Gloomi Home"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FACC15] text-[#0A0A0A] transition hover:bg-[#EAB308]"
+            >
+              <Scissors className="h-5 w-5" strokeWidth={2.4} />
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setLocationModalOpen(true)}
-              aria-label="Change current city or location"
-              title={location.label || 'Select your city'}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[#FACC15]/50 bg-[#171717] px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-[#FACC15] hover:bg-[#222222] cursor-pointer"
-            >
-              {locating ? (
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#FACC15]" />
-              ) : (
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FACC15]" />
-              )}
-              <span className="max-w-[100px] truncate sm:max-w-[160px]">
-                {location.city || (locating ? 'Locating…' : 'Select City')}
-              </span>
-              <ChevronDown className="h-3 w-3 shrink-0 text-neutral-400" />
-            </button>
+            <div className="min-w-0">
+              <Link
+                href="/"
+                className="block font-display text-[17px] font-bold leading-tight tracking-tight text-[#FACC15]"
+              >
+                Gloomi
+              </Link>
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                aria-label="Change current city or location"
+                title={location.label || 'Select your city'}
+                className="mt-0.5 flex max-w-[195px] items-center gap-1 text-left text-xs font-medium text-neutral-300 transition hover:text-white sm:max-w-[240px] cursor-pointer"
+              >
+                {locating ? (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#FACC15]" />
+                ) : (
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FACC15]" />
+                )}
+                <span className="truncate">
+                  {location.label || location.city || (locating ? 'Locating…' : 'Select City')}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+              </button>
+            </div>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Center: Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">
             {navLinks.map(({ href, label, icon: Icon }) => {
               const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -121,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right Action Area */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {!loading && !authUser && (
               <>
                 <Link
@@ -146,7 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {!partner ? (
                   <Link
                     href="/merchant/register"
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#FACC15]/60 px-3 py-1.5 text-xs font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A]"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#FACC15]/60 px-3 py-2 text-xs font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A]"
                   >
                     <Store className="h-3.5 w-3.5" />
                     Register Salon
@@ -154,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ) : (
                   <Link
                     href="/profile?tab=salon"
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#FACC15] px-3 py-1.5 text-xs font-bold text-[#0A0A0A] transition hover:bg-[#EAB308]"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#FACC15] px-3 py-2 text-xs font-bold text-[#0A0A0A] transition hover:bg-[#EAB308]"
                   >
                     <Store className="h-3.5 w-3.5" />
                     Salon Studio
@@ -162,7 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
                 <Link
                   href="/profile"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-[#FACC15] bg-[#1A1A1A] text-sm font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A]"
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl border-[1.5px] border-[#FACC15]/80 bg-[#141414] text-base font-bold text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A]"
                   title={appUser?.full_name || authUser.email || 'Account'}
                 >
                   {(appUser?.full_name || authUser.email || 'U').charAt(0).toUpperCase()}
@@ -174,14 +188,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-24 md:pb-10">{children}</main>
+      <main className="flex-1 pb-28 md:pb-10">{children}</main>
 
       {/* Desktop Footer */}
-      <footer className="hidden md:block border-t-2 border-[#0A0A0A] bg-[#0A0A0A] text-neutral-300">
+      <footer className="hidden md:block border-t border-white/10 bg-[#0A0A0A] text-neutral-300">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs">
           <div className="flex items-center gap-3">
             <BrandLogo inverted size="sm" />
-            <span className="text-neutral-500">|</span>
+            <span className="text-neutral-600">|</span>
             <span>Precision salon discovery &amp; instant booking.</span>
           </div>
           <div className="flex items-center gap-5 font-semibold">
@@ -193,12 +207,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar (matches mockup rounded yellow active pill) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#FACC15] bg-[#0A0A0A] pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0E0E0E]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div className="grid grid-cols-4 px-2 py-1.5">
+        <div className="grid grid-cols-4 gap-1 px-2.5 pt-2 pb-1">
           {navLinks.map(({ href, label, shortLabel, icon: Icon }) => {
             const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
             return (
@@ -206,11 +220,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold transition',
-                  active ? 'bg-[#FACC15] text-[#0A0A0A]' : 'text-neutral-300 hover:text-[#FACC15]'
+                  'flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-[11px] transition',
+                  active
+                    ? 'bg-[#FACC15] font-bold text-[#0A0A0A]'
+                    : 'font-semibold text-neutral-400 hover:text-white'
                 )}
               >
-                <Icon className="h-4 w-4" strokeWidth={active ? 2.5 : 2} />
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.9} />
                 <span>{shortLabel ?? label}</span>
               </Link>
             );

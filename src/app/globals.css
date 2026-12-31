@@ -73,6 +73,15 @@ body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
+/* Hide scrollbars cleanly on horizontal chip carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Leaflet overrides to match Yellow & Black UI */
 .leaflet-container {
   font-family: var(--font-sans) !important;

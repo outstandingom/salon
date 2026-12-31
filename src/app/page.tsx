@@ -11,6 +11,9 @@ import {
   Sparkles,
   Shuffle,
   Crosshair,
+  Star,
+  ArrowRight,
+  Tag,
 } from 'lucide-react';
 import type { Salon } from '@/types/database';
 import { useLocation, DEFAULT_RADIUS_KM } from '@/components/LocationProvider';
@@ -18,12 +21,17 @@ import { SalonCard } from '@/components/SalonCard';
 import { SalonDetailsModal } from '@/components/SalonDetailsModal';
 import { BookingDrawer } from '@/components/BookingDrawer';
 import { Button } from '@/components/ui/Button';
-import { EmptyState, Skeleton } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 import { calculateDistanceKm, checkSalonOpen, cn } from '@/lib/utils';
 
-type FilterMode = 'viral' | 'open' | 'top';
+type FilterMode = 'open' | 'men' | 'women' | 'salons' | 'top';
 
 const HOME_RADIUS_KM = DEFAULT_RADIUS_KM;
+const FALLBACK_PROMO_IMAGE =
+  'https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=900&q=80';
+
+const MEN_REGEX = /\b(men|mens|men's|barber|barbershop|beard|gent|gents|male|groom|grooming|unisex)\b/i;
+const WOMEN_REGEX = /\b(women|womens|women's|lady|ladies|beauty|parlour|parlor|bridal|makeup|spa|unisex)\b/i;
 
 function seededShuffle<T>(items: T[], seed: number): T[] {
   const result = items.slice();
@@ -53,13 +61,16 @@ export default function DiscoverPage() {
   } = useLocation();
 
   const [query, setQuery] = React.useState('');
-  const [filter, setFilter] = React.useState<FilterMode>('viral');
+  const [filter, setFilter] = React.useState<FilterMode>('open');
+  const userPickedFilterRef = React.useRef(false);
   const [shuffleSeed, setShuffleSeed] = React.useState(1);
 
   const [detailSalon, setDetailSalon] = React.useState<Salon | null>(null);
   const [bookingSalon, setBookingSalon] = React.useState<Salon | null>(null);
+  const [promoOpen, setPromoOpen] = React.useState(false);
+  const [promoImgSrc, setPromoImgSrc] = React.useState('/images/beardcraft-pro.jpg');
 
-  // Randomize viral feed order on client mount without causing SSR hydration mismatch
+  // Randomize viral feed order on client mount without SSR hydration mismatch
   React.useEffect(() => {
     setShuffleSeed(Math.floor(Math.random() * 100000) + 1);
   }, []);
@@ -117,10 +128,20 @@ export default function DiscoverPage() {
     ];
   }, [allSalons, location.lat, location.lng, location.city, shuffleSeed]);
 
+  // Smart default: show Open Now when local open salons exist, else Salons so screen isn't empty at night
+  React.useEffect(() => {
+    if (userPickedFilterRef.current || salonsLoading || localSalons.length === 0) return;
+    const hasOpen = localSalons.some((s) => checkSalonOpen(s));
+    setFilter(hasOpen ? 'open' : 'salons');
+  }, [localSalons, salonsLoading]);
+
   const filteredSalons = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return localSalons.filter((s) => {
+      const hay = `${s.name} ${s.description ?? ''} ${s.address}`.toLowerCase();
       if (filter === 'open' && !checkSalonOpen(s)) return false;
+      if (filter === 'men' && !MEN_REGEX.test(hay)) return false;
+      if (filter === 'women' && !WOMEN_REGEX.test(hay)) return false;
       if (filter === 'top' && Number(s.rating ?? 0) < 4.5) return false;
       if (!q) return true;
       return (
@@ -132,6 +153,11 @@ export default function DiscoverPage() {
     });
   }, [localSalons, query, filter]);
 
+  const selectFilter = (next: FilterMode) => {
+    userPickedFilterRef.current = true;
+    setFilter(next);
+  };
+
   const handleShuffle = () => {
     setShuffleSeed((prev) => prev + 37 + Math.floor(Math.random() * 500));
   };
@@ -141,180 +167,208 @@ export default function DiscoverPage() {
 
   const locationDisplay = location.city || 'Your City';
 
+  const sectionTitle =
+    filter === 'open'
+      ? 'Open salons near you'
+      : filter === 'men'
+        ? "Men's salons near you"
+        : filter === 'women'
+          ? "Women's salons near you"
+          : filter === 'top'
+            ? 'Top rated near you'
+            : `Viral salons in ${locationDisplay}`;
+
+  const chips: { id: FilterMode; label: string }[] = [
+    { id: 'open', label: 'Open Now' },
+    { id: 'men', label: 'Men' },
+    { id: 'women', label: 'Women' },
+    { id: 'salons', label: 'Salons' },
+    { id: 'top', label: 'Top Rated' },
+  ];
+
   return (
-    <div>
-      {/* Bold Black & Yellow Hero */}
-      <section className="relative overflow-hidden border-b-2 border-[#0A0A0A] bg-[#0A0A0A] text-white">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: 'radial-gradient(#FACC15 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-          }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#FACC15] bg-[#FACC15]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                {location.source === 'none'
-                  ? `Set Location · ${HOME_RADIUS_KM} km Local Feed`
-                  : `Viral in ${locationDisplay} · ${HOME_RADIUS_KM} km Radius`}
-              </button>
-              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl leading-[1.08]">
-                Sharp cuts, <span className="text-[#FACC15]">right on time.</span>
-              </h1>
-              <p className="mt-3 max-w-xl text-sm text-neutral-300 sm:text-base">
-                Discover trending salons within {HOME_RADIUS_KM} km of {locationDisplay}, compare barbers &amp; prices, lock your slot with a 20% UPI token, and skip the waiting chair.
-              </p>
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <div className="mx-auto max-w-2xl px-4 pt-5 pb-8 sm:px-6 lg:max-w-6xl">
+        {/* 1. Gold Glowing Badge */}
+        <button
+          type="button"
+          onClick={() => setLocationModalOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-[#FACC15]/45 bg-[#FACC15]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15] shadow-[0_0_24px_rgba(250,204,21,0.18)] transition hover:border-[#FACC15] cursor-pointer"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Zero Wait · Instant Slot Booking
+        </button>
 
-              {/* Search Bar */}
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0A0A0A]" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={`Search salons in ${locationDisplay}...`}
-                    className="h-12 w-full rounded-xl border-2 border-[#FACC15] bg-white pl-10 pr-4 text-sm font-semibold text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none"
-                  />
-                </div>
-                <Link href="/search" className="shrink-0">
-                  <Button type="button" variant="primary" size="lg" className="w-full sm:w-auto">
-                    <MapPin className="h-4 w-4" />
-                    Nearby Map
-                  </Button>
-                </Link>
-              </div>
-            </div>
+        {/* 2. Hero Headline & Subtitle */}
+        <h1 className="mt-4 font-display text-[32px] font-bold leading-[1.1] tracking-tight text-white sm:text-5xl">
+          Sharp cuts, <span className="text-[#FACC15]">right on time.</span>
+        </h1>
+        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-400">
+          Book verified salons near you, compare barbers &amp; prices, and skip the waiting chair.
+        </p>
 
-            {/* Quick Stat Strip */}
-            <div className="grid grid-cols-3 gap-3 lg:col-span-4 lg:grid-cols-1">
-              <div className="rounded-2xl border border-[#FACC15]/40 bg-[#141414] p-4">
-                <div className="font-mono text-2xl font-bold text-[#FACC15]">
-                  {location.source === 'none' ? '—' : localSalons.length}
-                </div>
-                <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  Salons in {HOME_RADIUS_KM} km
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#262626] bg-[#141414] p-4">
-                <div className="font-mono text-2xl font-bold text-white">20%</div>
-                <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  UPI Token Lock
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#262626] bg-[#141414] p-4">
-                <div className="font-mono text-2xl font-bold text-[#FACC15]">30m</div>
-                <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  Precision Slots
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Filter Bar + Section-Only Salon Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#525252]">
-              <SlidersHorizontal className="h-3.5 w-3.5" /> Filter:
-            </span>
-            {(
-              [
-                { id: 'viral', label: 'Viral Near You' },
-                { id: 'open', label: 'Open Now' },
-                { id: 'top', label: 'Top Rated 4.5+' },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setFilter(item.id)}
-                className={cn(
-                  'rounded-full border-[1.5px] px-3.5 py-1.5 text-xs font-bold transition cursor-pointer',
-                  filter === item.id
-                    ? 'border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]'
-                    : 'border-[#0A0A0A]/25 bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={handleShuffle}
-              disabled={localSalons.length < 2}
-              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-bold text-[#FACC15] transition hover:bg-[#222222] disabled:opacity-45 cursor-pointer"
-            >
-              <Shuffle className="h-3.5 w-3.5" />
-              Shuffle Viral
-            </button>
-
+        {/* 3. White Search Input + Yellow Nearby Map CTA */}
+        <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-neutral-500" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search salon name, area, or city..."
+              className="h-[52px] w-full rounded-2xl bg-white pl-11 pr-12 text-[15px] font-medium text-[#0A0A0A] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+            />
             <button
               type="button"
               onClick={() => setLocationModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0A0A0A]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#FEFCE8] cursor-pointer"
+              aria-label="Change city or location"
+              className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-neutral-600 transition hover:bg-neutral-100 hover:text-[#0A0A0A] cursor-pointer"
             >
-              <MapPin className="h-3.5 w-3.5 text-[#CA8A04]" />
-              {location.city ? `Change (${location.city})` : 'Pick City'}
+              <SlidersHorizontal className="h-[18px] w-[18px]" />
             </button>
           </div>
 
-          <div className="text-xs font-bold text-[#525252]">
-            {location.source !== 'none' && (
-              <>
-                Showing <span className="text-[#0A0A0A]">{filteredSalons.length}</span> salon(s) in{' '}
-                <span className="text-[#0A0A0A]">{locationDisplay}</span>
-              </>
-            )}
+          <Link href="/search" className="shrink-0 lg:w-52">
+            <button
+              type="button"
+              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FACC15] px-5 text-[15px] font-bold text-[#0A0A0A] transition hover:bg-[#EAB308] active:scale-[0.99] cursor-pointer"
+            >
+              <MapPin className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              Nearby Map
+            </button>
+          </Link>
+        </div>
+
+        {/* 4. BEARDCRAFT PRO Sponsor / Promo Card */}
+        <div className="relative mt-6 overflow-hidden rounded-[20px] border border-white/10 bg-[#171717]">
+          <img
+            src={promoImgSrc}
+            alt="Beardcraft Pro grooming collection"
+            onError={() => setPromoImgSrc(FALLBACK_PROMO_IMAGE)}
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-[68%] object-cover object-center opacity-90 sm:w-[58%]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#161616] via-[#161616]/90 via-52% to-transparent" />
+
+          <span className="absolute right-3 top-3 z-20 rounded-lg border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-300 backdrop-blur-sm">
+            AD
+          </span>
+
+          <div className="relative z-10 max-w-[66%] p-5 sm:max-w-[56%] sm:p-6">
+            <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-white sm:text-2xl">
+              Beardcraft Pro
+            </h2>
+            <p className="mt-1.5 text-xs leading-snug text-neutral-300 sm:text-sm">
+              Upgrade your daily style — Matte Clay &amp; Hair Serum
+            </p>
+            <button
+              type="button"
+              onClick={() => setPromoOpen(true)}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0A0A0A] shadow-[0_0_22px_rgba(255,255,255,0.2)] transition hover:bg-[#FEF9C3] cursor-pointer"
+            >
+              Shop Now
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Only this section changes on filter, search, shuffle, or city switch */}
-        <div id="salon-grid-section" className="min-h-[260px] transition-opacity duration-150">
+        {/* 5. FILTERS Bar */}
+        <div className="mt-6 flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-400">
+            <SlidersHorizontal className="h-4 w-4 text-neutral-400" />
+            Filters
+          </div>
+          {localSalons.length > 1 && (
+            <button
+              type="button"
+              onClick={handleShuffle}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 py-1 text-[11px] font-bold text-[#FACC15] transition hover:border-[#FACC15]/60 cursor-pointer"
+            >
+              <Shuffle className="h-3 w-3" />
+              Shuffle
+            </button>
+          )}
+        </div>
+
+        <div className="no-scrollbar mt-3 flex items-center gap-2.5 overflow-x-auto pb-1">
+          {chips.map((chip) => {
+            const active = filter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => selectFilter(chip.id)}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs transition whitespace-nowrap cursor-pointer',
+                  active
+                    ? 'border-[#FACC15] bg-[#FACC15] font-bold text-[#0A0A0A]'
+                    : 'border-white/15 bg-[#141414] font-semibold text-neutral-200 hover:border-white/35'
+                )}
+              >
+                {chip.id === 'open' && (
+                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                )}
+                {chip.id === 'top' && (
+                  <Star
+                    className={cn(
+                      'h-3.5 w-3.5',
+                      active ? 'fill-[#0A0A0A] text-[#0A0A0A]' : 'fill-[#FACC15] text-[#FACC15]'
+                    )}
+                  />
+                )}
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 6. Dynamic Section Heading & Salon Cards (only this section updates) */}
+        <div className="mt-5 mb-3.5 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-neutral-300">{sectionTitle}</h2>
+          {location.source !== 'none' && (
+            <span className="font-mono text-xs text-neutral-500">
+              {filteredSalons.length} within {HOME_RADIUS_KM} km
+            </span>
+          )}
+        </div>
+
+        <div id="salon-grid-section" className="min-h-[200px]">
           {salonsLoading && allSalons.length === 0 ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-80 w-full rounded-2xl" />
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-[144px] animate-pulse rounded-2xl border border-white/10 bg-[#141414]"
+                />
               ))}
             </div>
           ) : location.source === 'none' && !locating ? (
-            <div className="rounded-2xl border-[1.5px] border-dashed border-[#0A0A0A]/35 bg-white px-6 py-12 text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#FEF9C3] text-[#0A0A0A]">
-                <MapPin className="h-6 w-6" />
+            <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] px-6 py-10 text-center">
+              <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15]">
+                <MapPin className="h-5 w-5" />
               </div>
-              <h3 className="font-display text-xl font-bold text-[#0A0A0A]">
+              <h3 className="font-display text-lg font-bold text-white">
                 Choose your city to see local salons
               </h3>
-              <p className="mx-auto mt-1.5 max-w-md text-sm text-[#525252]">
-                Gloomi only shows viral salons within {HOME_RADIUS_KM} km of your current city — never random salons from other cities.
+              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-neutral-400">
+                Gloomi shows salons within {HOME_RADIUS_KM} km of your current city only.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                <Button type="button" variant="primary" onClick={() => void detectLocation(true)}>
+                <Button type="button" variant="primary" size="sm" onClick={() => void detectLocation(true)}>
                   <Crosshair className="h-4 w-4" />
                   Use My Current GPS
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setLocationModalOpen(true)}>
+                <Button type="button" variant="yellow-outline" size="sm" onClick={() => setLocationModalOpen(true)}>
                   Pick City Manually
                 </Button>
               </div>
               {availableCities.length > 0 && (
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   {availableCities.slice(0, 8).map((city) => (
                     <button
                       key={city}
                       type="button"
                       onClick={() => setManualCity(city)}
-                      className="rounded-full border-[1.5px] border-[#0A0A0A]/25 bg-[#F7F7F5] px-3 py-1 text-xs font-bold text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#FEF9C3] cursor-pointer"
+                      className="rounded-full border border-white/15 bg-[#1C1C1C] px-3 py-1 text-xs font-semibold text-neutral-200 transition hover:border-[#FACC15] hover:text-[#FACC15] cursor-pointer"
                     >
                       {city}
                     </button>
@@ -323,51 +377,69 @@ export default function DiscoverPage() {
               )}
             </div>
           ) : location.source === 'none' && locating ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-80 w-full rounded-2xl" />
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-[144px] animate-pulse rounded-2xl border border-white/10 bg-[#141414]"
+                />
               ))}
             </div>
           ) : localSalons.length === 0 ? (
-            <EmptyState
-              icon={<Scissors className="h-6 w-6" />}
-              title={`No salons within ${HOME_RADIUS_KM} km of ${locationDisplay} yet`}
-              description="Try switching to another active city or be the first salon owner to register in this area."
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <Button type="button" variant="primary" onClick={() => setLocationModalOpen(true)}>
-                    <MapPin className="h-4 w-4" />
-                    Change City
+            <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] px-6 py-10 text-center">
+              <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15]">
+                <Scissors className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-lg font-bold text-white">
+                No salons within {HOME_RADIUS_KM} km of {locationDisplay} yet
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-md text-xs text-neutral-400">
+                Try switching to another active city or register your salon studio first.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <Button type="button" variant="primary" size="sm" onClick={() => setLocationModalOpen(true)}>
+                  <MapPin className="h-4 w-4" />
+                  Change City
+                </Button>
+                <Link href="/register?type=merchant">
+                  <Button type="button" variant="yellow-outline" size="sm">
+                    <Store className="h-4 w-4" />
+                    Register Salon
                   </Button>
-                  <Link href="/register?type=merchant">
-                    <Button type="button" variant="outline">
-                      <Store className="h-4 w-4" />
-                      Register Your Salon
-                    </Button>
-                  </Link>
-                </div>
-              }
-            />
+                </Link>
+              </div>
+            </div>
           ) : filteredSalons.length === 0 ? (
-            <EmptyState
-              icon={<Scissors className="h-6 w-6" />}
-              title={`No matching salons in ${locationDisplay}`}
-              description="Try clearing your search term or switching back to Viral Near You."
-              action={
+            <div className="rounded-2xl border border-dashed border-white/20 bg-[#141414] px-6 py-10 text-center">
+              <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FACC15]/40 bg-[#FACC15]/10 text-[#FACC15]">
+                <Scissors className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-lg font-bold text-white">
+                {filter === 'open'
+                  ? `No salons open right now in ${locationDisplay}`
+                  : `No matching salons in ${locationDisplay}`}
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-md text-xs text-neutral-400">
+                {filter === 'open'
+                  ? 'Tap below to browse all local salons and pre-book your next slot.'
+                  : 'Clear your search or switch to all local salons.'}
+              </p>
+              <div className="mt-5">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="primary"
+                  size="sm"
                   onClick={() => {
                     setQuery('');
-                    setFilter('viral');
+                    selectFilter('salons');
                   }}
                 >
-                  Reset Filters
+                  Show All Local Salons
                 </Button>
-              }
-            />
+              </div>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
               {filteredSalons.map((salon) => (
                 <SalonCard
                   key={salon.id}
@@ -381,27 +453,27 @@ export default function DiscoverPage() {
           )}
         </div>
 
-        {/* Partner CTA Banner */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-3xl border-2 border-[#0A0A0A] bg-[#FACC15] p-6 shadow-[5px_5px_0px_#0A0A0A] sm:flex-row sm:items-center sm:p-8">
+        {/* 7. Sleek Dark Partner Banner */}
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#FACC15]/40 bg-[#141414] p-5 sm:flex-row sm:items-center sm:p-6">
           <div>
-            <span className="inline-flex rounded-full bg-[#0A0A0A] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#FACC15]">
+            <span className="inline-flex rounded-full bg-[#FACC15] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#0A0A0A]">
               For Salon Owners
             </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#0A0A0A]">
+            <h2 className="mt-2 font-display text-xl font-bold text-white">
               Own a salon or barbershop?
             </h2>
-            <p className="mt-1 text-sm font-medium text-[#262626]">
-              Manage services, barbers, live bookings, and UPI token deposits from one clean studio.
+            <p className="mt-1 text-xs text-neutral-400 sm:text-sm">
+              Manage services, barbers, live bookings, and UPI token deposits from one studio.
             </p>
           </div>
           <Link href="/register?type=merchant" className="shrink-0">
-            <Button type="button" variant="dark" size="lg">
+            <Button type="button" variant="primary" size="md">
               <Store className="h-4 w-4" />
               Register Salon
             </Button>
           </Link>
         </div>
-      </section>
+      </div>
 
       <SalonDetailsModal
         salon={detailSalon}
@@ -415,6 +487,36 @@ export default function DiscoverPage() {
         open={Boolean(bookingSalon)}
         onClose={() => setBookingSalon(null)}
       />
+
+      <Modal
+        open={promoOpen}
+        onClose={() => setPromoOpen(false)}
+        title="Beardcraft Pro"
+        subtitle="Exclusive Partner Grooming Essentials"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="overflow-hidden rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#141414]">
+            <img
+              src={promoImgSrc}
+              alt="Beardcraft Pro grooming kit"
+              className="h-44 w-full object-cover"
+            />
+          </div>
+          <div className="space-y-2 text-sm text-[#404040]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0A0A0A] bg-[#FEF9C3] px-3 py-1 text-xs font-bold text-[#0A0A0A]">
+              <Tag className="h-3.5 w-3.5" />
+              Code: GLOOMI20
+            </div>
+            <p>
+              Upgrade your daily routine with <strong>Matte Clay &amp; Hair Serum</strong>. Ask at any participating Gloomi partner salon to claim 20% off in-store grooming essentials during your visit.
+            </p>
+          </div>
+          <Button type="button" variant="dark" fullWidth onClick={() => setPromoOpen(false)}>
+            Got It
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }
