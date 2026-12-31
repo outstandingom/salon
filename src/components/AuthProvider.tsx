@@ -101,11 +101,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (mounted) setLoading(false);
       });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
       setSession(newSession);
       await loadUserRecord(newSession);
       setLoading(false);
+
+      // Trigger one welcome push alert per fresh login session
+      if (event === 'SIGNED_IN' && newSession?.access_token && typeof window !== 'undefined') {
+        const key = `gloomi_welcome_sent_${newSession.user.id}`;
+        if (!window.sessionStorage.getItem(key)) {
+          window.sessionStorage.setItem(key, '1');
+          const bridge = (window as unknown as {
+            SevaAndroid?: { showLocalNotification?: (t: string, b: string, r?: string) => void; getFcmToken?: () => string };
+          }).SevaAndroid;
+          const fcmToken = bridge?.getFcmToken?.();
+          if (fcmToken) {
+            await fetch('/api/notifications/register', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${newSession.access_token}`,
+              },
+              body: JSON.stringify({
+                token: fcmToken,
+                platform: 'android',
+                device_label: 'Gloomi Android',
+              }),
+            }).catch(() => {});
+          }
+          fetch('/api/notifications/welcome', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${newSession.access_token}` },
+          }).catch(() => {});
+        }
+      }
     });
 
     return () => {

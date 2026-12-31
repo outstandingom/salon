@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "326856397541",
-    "project_id": "sevaontime-salon-2026",
-    "storage_bucket": "sevaontime-salon-2026.firebasestorage.app"
+    "project_number": "8998735455",
+    "project_id": "gloomi-a41fa",
+    "storage_bucket": "gloomi-a41fa.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:326856397541:android:fb624ea95e0928f9d0fa0c",
+        "mobilesdk_app_id": "1:8998735455:android:c9143216175370534c15ea",
         "android_client_info": {
-          "package_name": "com.sevaontime.salon"
+          "package_name": "com.company.gloomi"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAF1jWQ3_RMcZssUXKxRdCG39MAhP27zNY"
+          "current_key": "AIzaSyAKmGnnyYD3b1E07FsXYpriwfqpsL2tZxw"
         }
       ],
       "services": {

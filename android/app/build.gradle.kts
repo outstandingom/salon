@@ -14,7 +14,7 @@ android {
   namespace = "com.sevaontime.salon"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.sevaontime.salon"
+    applicationId = "com.company.gloomi"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -89,7 +89,8 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-  // Firebase Cloud Messaging (Push Notifications)
+  // Firebase Analytics & Cloud Messaging (Push Notifications)
   implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.analytics)
   implementation(libs.firebase.messaging)
 }

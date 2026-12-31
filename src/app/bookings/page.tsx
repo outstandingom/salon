@@ -32,7 +32,7 @@ function statusBadgeVariant(status: BookingStatus): BadgeVariant {
 
 export default function BookingsPage() {
   const router = useRouter();
-  const { authUser, appUser, loading: authLoading } = useAuth();
+  const { authUser, appUser, session, loading: authLoading } = useAuth();
   const { toast } = useToast();
 
   const partner = isMerchant(appUser);
@@ -112,19 +112,30 @@ export default function BookingsPage() {
   const confirmStatusUpdate = async () => {
     if (!pendingAction) return;
     setUpdating(true);
-    const { error } = await supabase
-      .from('bookings')
-      .update({ status: pendingAction.status, updated_at: new Date().toISOString() })
-      .eq('id', pendingAction.booking.id);
-    setUpdating(false);
+    try {
+      const res = await fetch('/api/bookings/status', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          booking_id: pendingAction.booking.id,
+          status: pendingAction.status,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error || 'Error updating booking');
 
-    if (error) {
-      toast('Error updating booking: ' + error.message, 'error');
-      return;
+      const notified = json.pushSent > 0 ? ' (push notification sent)' : '';
+      toast(`Booking updated to ${pendingAction.status.toUpperCase()}${notified}`, 'success');
+      setPendingAction(null);
+      loadBookings();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Error updating booking', 'error');
+    } finally {
+      setUpdating(false);
     }
-    toast(`Booking updated to ${pendingAction.status.toUpperCase()}`, 'success');
-    setPendingAction(null);
-    loadBookings();
   };
 
   if (!authLoading && !authUser) {

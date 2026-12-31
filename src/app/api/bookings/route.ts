@@ -130,8 +130,8 @@ export async function POST(req: NextRequest) {
       const tokens = (tokenRows ?? []).map((r) => String(r.token));
       if (tokens.length > 0) {
         await sendFcmToTokens(tokens, {
-          title: `New Booking at ${salon.name}`,
-          body: `${appUser.full_name} booked for ${parsed.booking_date} at ${parsed.booking_time} (${formatINR(totalAmount)})`,
+          title: `New Slot Request · ${salon.name}`,
+          body: `${appUser.full_name} requested ${parsed.booking_date} at ${parsed.booking_time} (${formatINR(totalAmount)})`,
           route: '/bookings',
           data: { booking_id: booking.id },
         });

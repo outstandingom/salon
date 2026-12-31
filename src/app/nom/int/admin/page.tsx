@@ -838,7 +838,7 @@ export default function AdminDashboardPage() {
               <div className="rounded-xl border border-[#262626] bg-[#141414] p-3.5 text-xs space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Firebase Project</span>
-                  <span className="font-mono text-[#FACC15]">sevaontime-salon-2026</span>
+                  <span className="font-mono text-[#FACC15]">gloomi-a41fa</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Server Key</span>
