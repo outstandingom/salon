@@ -40,6 +40,8 @@ export default function BookingsPage() {
   const [tab, setTab] = React.useState<TabFilter>('upcoming');
   const [bookings, setBookings] = React.useState<Booking[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const hasLoadedRef = React.useRef(false);
 
   const [detailBooking, setDetailBooking] = React.useState<Booking | null>(null);
   const [pendingAction, setPendingAction] = React.useState<{ booking: Booking; status: BookingStatus } | null>(null);
@@ -49,12 +51,16 @@ export default function BookingsPage() {
     if (partner) setViewMode('owner');
   }, [partner]);
 
-  const loadBookings = React.useCallback(async () => {
+  const loadBookings = React.useCallback(async (silent = false) => {
     if (!appUser) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent && !hasLoadedRef.current) {
+      setLoading(true);
+    } else {
+      setRefreshing(true);
+    }
     try {
       let query = supabase.from('bookings').select(`
         *,
@@ -77,7 +83,9 @@ export default function BookingsPage() {
         const ids = (salons ?? []).map((s) => s.id);
         if (ids.length === 0) {
           setBookings([]);
+          hasLoadedRef.current = true;
           setLoading(false);
+          setRefreshing(false);
           return;
         }
         query = query.in('salon_id', ids);
@@ -86,15 +94,17 @@ export default function BookingsPage() {
       const { data, error } = await query.order('booking_date', { ascending: false }).order('booking_time', { ascending: false });
       if (error) throw error;
       setBookings((data as Booking[]) ?? []);
+      hasLoadedRef.current = true;
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Failed to load bookings', 'error');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [appUser, viewMode, toast]);
 
   React.useEffect(() => {
-    if (!authLoading) loadBookings();
+    if (!authLoading) void loadBookings(hasLoadedRef.current);
   }, [authLoading, loadBookings]);
 
   const filtered = React.useMemo(() => {
@@ -127,10 +137,14 @@ export default function BookingsPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error || 'Error updating booking');
 
+      const updatedId = pendingAction.booking.id;
+      const nextStatus = pendingAction.status;
       const notified = json.pushSent > 0 ? ' (push notification sent)' : '';
-      toast(`Booking updated to ${pendingAction.status.toUpperCase()}${notified}`, 'success');
+      toast(`Booking updated to ${nextStatus.toUpperCase()}${notified}`, 'success');
+      setBookings((prev) =>
+        prev.map((b) => (b.id === updatedId ? { ...b, status: nextStatus } : b))
+      );
       setPendingAction(null);
-      loadBookings();
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Error updating booking', 'error');
     } finally {
@@ -193,8 +207,8 @@ export default function BookingsPage() {
               </button>
             </div>
           )}
-          <Button variant="yellow-outline" size="sm" onClick={loadBookings}>
-            <RefreshCw className="h-3.5 w-3.5" />
+          <Button type="button" variant="yellow-outline" size="sm" onClick={() => void loadBookings(true)}>
+            <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
             Refresh
           </Button>
         </div>

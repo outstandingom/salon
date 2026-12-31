@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
+import { LocationProvider } from '@/components/LocationProvider';
 import { ToastProvider } from '@/components/ui/Toast';
 import { AppShell } from '@/components/AppShell';
 
@@ -42,7 +43,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ToastProvider>
           <AuthProvider>
-            <AppShell>{children}</AppShell>
+            <LocationProvider>
+              <AppShell>{children}</AppShell>
+            </LocationProvider>
           </AuthProvider>
         </ToastProvider>
       </body>

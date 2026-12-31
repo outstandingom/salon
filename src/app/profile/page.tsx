@@ -81,26 +81,34 @@ function ProfileContent() {
       return toast('Enter valid service name, price, and duration (5–480 mins)', 'error');
     }
     setAddingSvc(true);
-    const { error } = await supabase.from('salon_services').insert({
-      salon_id: ownerSalon.id,
-      service_name: svcName.trim(),
-      price,
-      estimated_time_minutes: time,
-    });
+    const { data, error } = await supabase
+      .from('salon_services')
+      .insert({
+        salon_id: ownerSalon.id,
+        service_name: svcName.trim(),
+        price,
+        estimated_time_minutes: time,
+      })
+      .select('*')
+      .single();
     setAddingSvc(false);
     if (error) return toast(error.message, 'error');
+    if (data) {
+      setServices((prev) =>
+        [...prev, data as SalonService].sort((a, b) => a.service_name.localeCompare(b.service_name))
+      );
+    }
     setSvcName('');
     setSvcPrice('');
     setSvcTime('30');
     toast('Service added!', 'success');
-    loadStudio();
   };
 
   const handleDeleteService = async (id: string) => {
     const { error } = await supabase.from('salon_services').delete().eq('id', id);
     if (error) return toast(error.message, 'error');
+    setServices((prev) => prev.filter((s) => s.id !== id));
     toast('Service removed', 'info');
-    loadStudio();
   };
 
   const handleAddBarber = async (e: React.FormEvent) => {
@@ -112,40 +120,51 @@ function ProfileContent() {
       return toast('Enter valid barber name, experience, and rating (0–5)', 'error');
     }
     setAddingBarber(true);
-    const { error } = await supabase.from('barbers').insert({
-      salon_id: ownerSalon.id,
-      name: bName.trim(),
-      experience_years: exp,
-      specialization: bSpec.trim() || 'General Stylist',
-      rating,
-      image_url: bImg.trim() || null,
-      is_active: true,
-    });
+    const { data, error } = await supabase
+      .from('barbers')
+      .insert({
+        salon_id: ownerSalon.id,
+        name: bName.trim(),
+        experience_years: exp,
+        specialization: bSpec.trim() || 'General Stylist',
+        rating,
+        image_url: bImg.trim() || null,
+        is_active: true,
+      })
+      .select('*')
+      .single();
     setAddingBarber(false);
     if (error) return toast(error.message, 'error');
+    if (data) {
+      setBarbers((prev) =>
+        [...prev, data as Barber].sort((a, b) => a.name.localeCompare(b.name))
+      );
+    }
     setBName('');
     setBExp('');
     setBSpec('');
     setBRating('4.5');
     setBImg('');
     toast('Barber added to your team!', 'success');
-    loadStudio();
   };
 
   const handleToggleBarber = async (barber: Barber) => {
+    const nextActive = !barber.is_active;
     const { error } = await supabase
       .from('barbers')
-      .update({ is_active: !barber.is_active })
+      .update({ is_active: nextActive })
       .eq('id', barber.id);
     if (error) return toast(error.message, 'error');
-    loadStudio();
+    setBarbers((prev) =>
+      prev.map((b) => (b.id === barber.id ? { ...b, is_active: nextActive } : b))
+    );
   };
 
   const handleDeleteBarber = async (id: string) => {
     const { error } = await supabase.from('barbers').delete().eq('id', id);
     if (error) return toast(error.message, 'error');
+    setBarbers((prev) => prev.filter((b) => b.id !== id));
     toast('Barber removed', 'info');
-    loadStudio();
   };
 
   const handlePasswordChange = async (e: React.FormEvent) => {

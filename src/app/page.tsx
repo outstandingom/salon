@@ -2,66 +2,124 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Search, MapPin, Scissors, Store, SlidersHorizontal, Sparkles, Clock } from 'lucide-react';
+import {
+  Search,
+  MapPin,
+  Scissors,
+  Store,
+  SlidersHorizontal,
+  Sparkles,
+  Shuffle,
+  Crosshair,
+} from 'lucide-react';
 import type { Salon } from '@/types/database';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { useLocation, DEFAULT_RADIUS_KM } from '@/components/LocationProvider';
 import { SalonCard } from '@/components/SalonCard';
 import { SalonDetailsModal } from '@/components/SalonDetailsModal';
 import { BookingDrawer } from '@/components/BookingDrawer';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, Skeleton } from '@/components/ui/Card';
-import { checkSalonOpen, cn } from '@/lib/utils';
-import { useToast } from '@/components/ui/Toast';
+import { calculateDistanceKm, checkSalonOpen, cn } from '@/lib/utils';
 
-type FilterMode = 'all' | 'open' | 'top';
+type FilterMode = 'viral' | 'open' | 'top';
+
+const HOME_RADIUS_KM = DEFAULT_RADIUS_KM;
+
+function seededShuffle<T>(items: T[], seed: number): T[] {
+  const result = items.slice();
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  const nextRand = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
 
 export default function DiscoverPage() {
-  const { toast } = useToast();
-  const [salons, setSalons] = React.useState<Salon[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const {
+    location,
+    locating,
+    setLocationModalOpen,
+    detectLocation,
+    setManualCity,
+    allSalons,
+    salonsLoading,
+    availableCities,
+  } = useLocation();
+
   const [query, setQuery] = React.useState('');
-  const [filter, setFilter] = React.useState<FilterMode>('all');
-  const [selectedCity, setSelectedCity] = React.useState('all');
+  const [filter, setFilter] = React.useState<FilterMode>('viral');
+  const [shuffleSeed, setShuffleSeed] = React.useState(1);
 
   const [detailSalon, setDetailSalon] = React.useState<Salon | null>(null);
   const [bookingSalon, setBookingSalon] = React.useState<Salon | null>(null);
 
-  const loadSalons = React.useCallback(async () => {
-    if (!isSupabaseConfigured) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('salons')
-      .select('*')
-      .eq('status', 'active')
-      .order('rating', { ascending: false });
-
-    if (error) {
-      toast('Failed to load salons: ' + error.message, 'error');
-    } else {
-      setSalons((data as Salon[]) ?? []);
-    }
-    setLoading(false);
-  }, [toast]);
-
+  // Randomize viral feed order on client mount without causing SSR hydration mismatch
   React.useEffect(() => {
-    loadSalons();
-  }, [loadSalons]);
+    setShuffleSeed(Math.floor(Math.random() * 100000) + 1);
+  }, []);
 
-  const cities = React.useMemo(() => {
-    const set = new Set<string>();
-    salons.forEach((s) => {
-      if (s.city) set.add(s.city);
-    });
-    return Array.from(set).sort();
-  }, [salons]);
+  // Strictly scope home salons to the user's 50 km radius / city (no cross-city dump)
+  const localSalons = React.useMemo(() => {
+    const hasCoords = location.lat != null && location.lng != null;
+    const cityLower = location.city.trim().toLowerCase();
+
+    if (!hasCoords && !cityLower) {
+      return [] as Salon[];
+    }
+
+    const withDist: Salon[] = [];
+    for (const s of allSalons) {
+      const hasSalonCoords =
+        s.latitude != null &&
+        s.longitude != null &&
+        Number.isFinite(Number(s.latitude)) &&
+        Number.isFinite(Number(s.longitude));
+
+      const distKm =
+        hasCoords && hasSalonCoords
+          ? calculateDistanceKm(
+              location.lat as number,
+              location.lng as number,
+              Number(s.latitude),
+              Number(s.longitude)
+            )
+          : undefined;
+
+      const salonCityLower = (s.city ?? '').trim().toLowerCase();
+      const cityMatches =
+        Boolean(cityLower) &&
+        Boolean(salonCityLower) &&
+        (salonCityLower.includes(cityLower) || cityLower.includes(salonCityLower));
+
+      if (hasCoords) {
+        if (typeof distKm === 'number' && distKm <= HOME_RADIUS_KM) {
+          withDist.push({ ...s, dist_km: distKm });
+        } else if (!hasSalonCoords && cityMatches) {
+          withDist.push({ ...s });
+        }
+      } else if (cityMatches) {
+        withDist.push({ ...s });
+      }
+    }
+
+    const viralTier = withDist.filter((s) => Number(s.rating ?? 0) >= 4.4);
+    const otherTier = withDist.filter((s) => Number(s.rating ?? 0) < 4.4);
+
+    return [
+      ...seededShuffle(viralTier, shuffleSeed),
+      ...seededShuffle(otherTier, shuffleSeed + 17),
+    ];
+  }, [allSalons, location.lat, location.lng, location.city, shuffleSeed]);
 
   const filteredSalons = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return salons.filter((s) => {
-      if (selectedCity !== 'all' && s.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
+    return localSalons.filter((s) => {
       if (filter === 'open' && !checkSalonOpen(s)) return false;
       if (filter === 'top' && Number(s.rating ?? 0) < 4.5) return false;
       if (!q) return true;
@@ -72,7 +130,16 @@ export default function DiscoverPage() {
         (s.description ?? '').toLowerCase().includes(q)
       );
     });
-  }, [salons, query, filter, selectedCity]);
+  }, [localSalons, query, filter]);
+
+  const handleShuffle = () => {
+    setShuffleSeed((prev) => prev + 37 + Math.floor(Math.random() * 500));
+  };
+
+  const handleOpenDetails = React.useCallback((s: Salon) => setDetailSalon(s), []);
+  const handleOpenBooking = React.useCallback((s: Salon) => setBookingSalon(s), []);
+
+  const locationDisplay = location.city || 'Your City';
 
   return (
     <div>
@@ -88,15 +155,21 @@ export default function DiscoverPage() {
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#FACC15] bg-[#FACC15]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FACC15]">
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#FACC15] bg-[#FACC15]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FACC15] transition hover:bg-[#FACC15] hover:text-[#0A0A0A] cursor-pointer"
+              >
                 <Sparkles className="h-3.5 w-3.5" />
-                Zero Wait · Instant Slot Booking
-              </div>
+                {location.source === 'none'
+                  ? `Set Location · ${HOME_RADIUS_KM} km Local Feed`
+                  : `Viral in ${locationDisplay} · ${HOME_RADIUS_KM} km Radius`}
+              </button>
               <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl leading-[1.08]">
                 Sharp cuts, <span className="text-[#FACC15]">right on time.</span>
               </h1>
               <p className="mt-3 max-w-xl text-sm text-neutral-300 sm:text-base">
-                Browse verified salons near you, compare barbers &amp; prices, lock your slot with a 20% UPI token, and skip the waiting chair.
+                Discover trending salons within {HOME_RADIUS_KM} km of {locationDisplay}, compare barbers &amp; prices, lock your slot with a 20% UPI token, and skip the waiting chair.
               </p>
 
               {/* Search Bar */}
@@ -107,12 +180,12 @@ export default function DiscoverPage() {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search salon name, area, or city..."
+                    placeholder={`Search salons in ${locationDisplay}...`}
                     className="h-12 w-full rounded-xl border-2 border-[#FACC15] bg-white pl-10 pr-4 text-sm font-semibold text-[#0A0A0A] placeholder:text-[#737373] focus:outline-none"
                   />
                 </div>
                 <Link href="/search" className="shrink-0">
-                  <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                  <Button type="button" variant="primary" size="lg" className="w-full sm:w-auto">
                     <MapPin className="h-4 w-4" />
                     Nearby Map
                   </Button>
@@ -123,9 +196,11 @@ export default function DiscoverPage() {
             {/* Quick Stat Strip */}
             <div className="grid grid-cols-3 gap-3 lg:col-span-4 lg:grid-cols-1">
               <div className="rounded-2xl border border-[#FACC15]/40 bg-[#141414] p-4">
-                <div className="font-mono text-2xl font-bold text-[#FACC15]">{salons.length}</div>
+                <div className="font-mono text-2xl font-bold text-[#FACC15]">
+                  {location.source === 'none' ? '—' : localSalons.length}
+                </div>
                 <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  Active Salons
+                  Salons in {HOME_RADIUS_KM} km
                 </div>
               </div>
               <div className="rounded-2xl border border-[#262626] bg-[#141414] p-4">
@@ -145,7 +220,7 @@ export default function DiscoverPage() {
         </div>
       </section>
 
-      {/* Filter Bar + Grid */}
+      {/* Filter Bar + Section-Only Salon Grid */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
@@ -154,8 +229,8 @@ export default function DiscoverPage() {
             </span>
             {(
               [
-                { id: 'all', label: 'All Salons' },
-                { id: 'open', label: 'Open Now', icon: Clock },
+                { id: 'viral', label: 'Viral Near You' },
+                { id: 'open', label: 'Open Now' },
                 { id: 'top', label: 'Top Rated 4.5+' },
               ] as const
             ).map((item) => (
@@ -174,77 +249,137 @@ export default function DiscoverPage() {
               </button>
             ))}
 
-            {cities.length > 0 && (
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                aria-label="Filter by city"
-                className="h-8 rounded-full border-[1.5px] border-[#0A0A0A]/25 bg-white px-3 text-xs font-bold text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
-              >
-                <option value="all">All Cities</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            )}
+            <button
+              type="button"
+              onClick={handleShuffle}
+              disabled={localSalons.length < 2}
+              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0A0A0A] bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-bold text-[#FACC15] transition hover:bg-[#222222] disabled:opacity-45 cursor-pointer"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Shuffle Viral
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLocationModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0A0A0A]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#FEFCE8] cursor-pointer"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#CA8A04]" />
+              {location.city ? `Change (${location.city})` : 'Pick City'}
+            </button>
           </div>
 
           <div className="text-xs font-bold text-[#525252]">
-            Showing <span className="text-[#0A0A0A]">{filteredSalons.length}</span> salon(s)
+            {location.source !== 'none' && (
+              <>
+                Showing <span className="text-[#0A0A0A]">{filteredSalons.length}</span> salon(s) in{' '}
+                <span className="text-[#0A0A0A]">{locationDisplay}</span>
+              </>
+            )}
           </div>
         </div>
 
-        {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-80 w-full rounded-2xl" />
-            ))}
-          </div>
-        ) : filteredSalons.length === 0 ? (
-          <EmptyState
-            icon={<Scissors className="h-6 w-6" />}
-            title={salons.length === 0 ? 'No salons registered yet' : 'No matching salons found'}
-            description={
-              salons.length === 0
-                ? 'Be the first salon owner on Gloomi! Connect Supabase, register a Salon / Merchant account, and publish your studio.'
-                : 'Try clearing your search term, changing the city, or turning off the Open Now filter.'
-            }
-            action={
-              salons.length === 0 ? (
-                <Link href="/register?type=merchant">
-                  <Button variant="primary">
-                    <Store className="h-4 w-4" />
-                    Register Your Salon
+        {/* Only this section changes on filter, search, shuffle, or city switch */}
+        <div id="salon-grid-section" className="min-h-[260px] transition-opacity duration-150">
+          {salonsLoading && allSalons.length === 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-80 w-full rounded-2xl" />
+              ))}
+            </div>
+          ) : location.source === 'none' && !locating ? (
+            <div className="rounded-2xl border-[1.5px] border-dashed border-[#0A0A0A]/35 bg-white px-6 py-12 text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-[#0A0A0A] bg-[#FEF9C3] text-[#0A0A0A]">
+                <MapPin className="h-6 w-6" />
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#0A0A0A]">
+                Choose your city to see local salons
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-md text-sm text-[#525252]">
+                Gloomi only shows viral salons within {HOME_RADIUS_KM} km of your current city — never random salons from other cities.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <Button type="button" variant="primary" onClick={() => void detectLocation(true)}>
+                  <Crosshair className="h-4 w-4" />
+                  Use My Current GPS
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setLocationModalOpen(true)}>
+                  Pick City Manually
+                </Button>
+              </div>
+              {availableCities.length > 0 && (
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                  {availableCities.slice(0, 8).map((city) => (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => setManualCity(city)}
+                      className="rounded-full border-[1.5px] border-[#0A0A0A]/25 bg-[#F7F7F5] px-3 py-1 text-xs font-bold text-[#0A0A0A] transition hover:border-[#0A0A0A] hover:bg-[#FEF9C3] cursor-pointer"
+                    >
+                      {city}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : location.source === 'none' && locating ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-80 w-full rounded-2xl" />
+              ))}
+            </div>
+          ) : localSalons.length === 0 ? (
+            <EmptyState
+              icon={<Scissors className="h-6 w-6" />}
+              title={`No salons within ${HOME_RADIUS_KM} km of ${locationDisplay} yet`}
+              description="Try switching to another active city or be the first salon owner to register in this area."
+              action={
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <Button type="button" variant="primary" onClick={() => setLocationModalOpen(true)}>
+                    <MapPin className="h-4 w-4" />
+                    Change City
                   </Button>
-                </Link>
-              ) : (
+                  <Link href="/register?type=merchant">
+                    <Button type="button" variant="outline">
+                      <Store className="h-4 w-4" />
+                      Register Your Salon
+                    </Button>
+                  </Link>
+                </div>
+              }
+            />
+          ) : filteredSalons.length === 0 ? (
+            <EmptyState
+              icon={<Scissors className="h-6 w-6" />}
+              title={`No matching salons in ${locationDisplay}`}
+              description="Try clearing your search term or switching back to Viral Near You."
+              action={
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => {
                     setQuery('');
-                    setFilter('all');
-                    setSelectedCity('all');
+                    setFilter('viral');
                   }}
                 >
                   Reset Filters
                 </Button>
-              )
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredSalons.map((salon) => (
-              <SalonCard
-                key={salon.id}
-                salon={salon}
-                onDetails={setDetailSalon}
-                onBook={setBookingSalon}
-              />
-            ))}
-          </div>
-        )}
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredSalons.map((salon) => (
+                <SalonCard
+                  key={salon.id}
+                  salon={salon}
+                  isViral={Number(salon.rating ?? 0) >= 4.4}
+                  onDetails={handleOpenDetails}
+                  onBook={handleOpenBooking}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Partner CTA Banner */}
         <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-3xl border-2 border-[#0A0A0A] bg-[#FACC15] p-6 shadow-[5px_5px_0px_#0A0A0A] sm:flex-row sm:items-center sm:p-8">
@@ -260,7 +395,7 @@ export default function DiscoverPage() {
             </p>
           </div>
           <Link href="/register?type=merchant" className="shrink-0">
-            <Button variant="dark" size="lg">
+            <Button type="button" variant="dark" size="lg">
               <Store className="h-4 w-4" />
               Register Salon
             </Button>

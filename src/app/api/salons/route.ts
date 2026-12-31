@@ -10,9 +10,16 @@ export async function GET(req: NextRequest) {
 
   const sp = req.nextUrl.searchParams;
   const q = (sp.get('q') ?? '').trim().toLowerCase();
+  const city = (sp.get('city') ?? '').trim().toLowerCase();
   const openOnly = sp.get('openNow') === 'true';
-  const lat = sp.get('lat') ? Number(sp.get('lat')) : null;
-  const lng = sp.get('lng') ? Number(sp.get('lng')) : null;
+  const latParam = sp.get('lat');
+  const lngParam = sp.get('lng');
+  const lat = latParam !== null && latParam !== '' ? Number(latParam) : null;
+  const lng = lngParam !== null && lngParam !== '' ? Number(lngParam) : null;
+  const radiusParam = (sp.get('radiusKm') ?? '').trim().toLowerCase();
+  const hasRadiusLimit = radiusParam !== 'all';
+  const parsedRadius = radiusParam && hasRadiusLimit ? Number(radiusParam) : 50;
+  const radiusKm = Number.isFinite(parsedRadius) && parsedRadius > 0 ? parsedRadius : 50;
 
   const supabase = createServerSupabase();
   const { data, error } = await supabase
@@ -27,6 +34,10 @@ export async function GET(req: NextRequest) {
 
   let salons = ((data as Salon[]) ?? []).filter((s) => {
     if (openOnly && !checkSalonOpen(s)) return false;
+    if (city) {
+      const sCity = (s.city ?? '').trim().toLowerCase();
+      if (!sCity || (!sCity.includes(city) && !city.includes(sCity))) return false;
+    }
     if (!q) return true;
     return (
       s.name.toLowerCase().includes(q) ||
@@ -42,6 +53,7 @@ export async function GET(req: NextRequest) {
         ...s,
         dist_km: calculateDistanceKm(lat, lng, Number(s.latitude), Number(s.longitude)),
       }))
+      .filter((s) => !hasRadiusLimit || (s.dist_km ?? 9999) <= radiusKm)
       .sort((a, b) => (a.dist_km ?? 9999) - (b.dist_km ?? 9999));
   }
 

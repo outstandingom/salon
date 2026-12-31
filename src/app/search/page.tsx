@@ -2,14 +2,13 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { Crosshair, MapPin, Navigation, Search, Star, Scissors } from 'lucide-react';
+import { Crosshair, MapPin, Navigation, RefreshCw, Star, Scissors } from 'lucide-react';
 import type { Salon } from '@/types/database';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { useLocation, DEFAULT_RADIUS_KM } from '@/components/LocationProvider';
 import { Button } from '@/components/ui/Button';
 import { Badge, EmptyState, Skeleton } from '@/components/ui/Card';
 import { BookingDrawer } from '@/components/BookingDrawer';
-import { calculateDistanceKm, checkSalonOpen, DEFAULT_SALON_IMAGE } from '@/lib/utils';
-import { useToast } from '@/components/ui/Toast';
+import { calculateDistanceKm, checkSalonOpen, cn, DEFAULT_SALON_IMAGE } from '@/lib/utils';
 
 const NearbyMap = dynamic(() => import('@/components/NearbyMap'), {
   ssr: false,
@@ -24,83 +23,78 @@ const MARQUEE_ITEMS = [
   'Live GPS Distance Sorting',
 ];
 
+const RADIUS_OPTIONS = [10, 25, 50, 100] as const;
+
 export default function NearbySearchPage() {
-  const { toast } = useToast();
-  const [center, setCenter] = React.useState<{ lat: number; lng: number }>({ lat: 23.2599, lng: 77.4126 });
-  const [locationLabel, setLocationLabel] = React.useState('Bhopal, MP (default)');
-  const [locating, setLocating] = React.useState(false);
-  const [searching, setSearching] = React.useState(false);
-  const [salons, setSalons] = React.useState<Salon[]>([]);
+  const {
+    location,
+    locating,
+    detectLocation,
+    setLocationModalOpen,
+    allSalons,
+    salonsLoading,
+    refreshSalons,
+  } = useLocation();
+
+  const [radiusKm, setRadiusKm] = React.useState<number>(DEFAULT_RADIUS_KM);
+  const [focusedSalonId, setFocusedSalonId] = React.useState<string | null>(null);
   const [bookingSalon, setBookingSalon] = React.useState<Salon | null>(null);
+  const [refreshing, setRefreshing] = React.useState(false);
 
-  const fetchNearby = React.useCallback(
-    async (coords: { lat: number; lng: number }) => {
-      if (!isSupabaseConfigured) return;
-      setSearching(true);
-      const { data, error } = await supabase.from('salons').select('*').eq('status', 'active');
-      if (error) {
-        toast('Error searching salons: ' + error.message, 'error');
-        setSearching(false);
-        return;
-      }
-
-      const list = ((data as Salon[]) ?? [])
-        .filter((s) => s.latitude != null && s.longitude != null)
-        .map((s) => ({
-          ...s,
-          dist_km: calculateDistanceKm(coords.lat, coords.lng, Number(s.latitude), Number(s.longitude)),
-        }))
-        .sort((a, b) => (a.dist_km ?? 9999) - (b.dist_km ?? 9999));
-
-      setSalons(list);
-      setSearching(false);
-      toast(
-        list.length > 0 ? `Found ${list.length} salon(s) near you` : 'No salons with GPS coordinates yet',
-        list.length > 0 ? 'success' : 'info'
-      );
-    },
-    [toast]
-  );
-
-  const detectLocation = React.useCallback(() => {
-    if (!navigator.geolocation) {
-      toast('Geolocation is not supported on this device', 'error');
-      return;
-    }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setCenter(coords);
-        setLocationLabel(`${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`);
-        try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&zoom=12`
-          );
-          const geo = await res.json();
-          if (geo?.display_name) {
-            setLocationLabel(geo.display_name.split(',').slice(0, 3).join(', '));
-          }
-        } catch {
-          // Keep coordinate label
-        }
-        setLocating(false);
-        toast('Location updated!', 'success');
-        fetchNearby(coords);
-      },
-      () => {
-        setLocating(false);
-        toast('Location denied. Showing default area (Bhopal, MP).', 'info');
-        fetchNearby(center);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }, [center, fetchNearby, toast]);
-
+  // Auto-load GPS & nearby salons immediately on arrival (no manual Search click needed)
   React.useEffect(() => {
-    fetchNearby(center);
+    if (location.source === 'none' && !locating) {
+      void detectLocation(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const center = React.useMemo(
+    () =>
+      location.lat != null && location.lng != null
+        ? { lat: location.lat, lng: location.lng }
+        : { lat: 23.2599, lng: 77.4126 },
+    [location.lat, location.lng]
+  );
+
+  const nearbySalons = React.useMemo(() => {
+    const cityLower = location.city.trim().toLowerCase();
+    const withGps = allSalons
+      .filter(
+        (s) =>
+          s.latitude != null &&
+          s.longitude != null &&
+          Number.isFinite(Number(s.latitude)) &&
+          Number.isFinite(Number(s.longitude))
+      )
+      .map((s) => ({
+        ...s,
+        dist_km: calculateDistanceKm(center.lat, center.lng, Number(s.latitude), Number(s.longitude)),
+      }))
+      .filter((s) => (s.dist_km ?? 9999) <= radiusKm)
+      .sort((a, b) => (a.dist_km ?? 9999) - (b.dist_km ?? 9999));
+
+    if (withGps.length > 0 || !cityLower) {
+      return withGps;
+    }
+
+    // If manual city has salons without GPS pins, still list those city salons smoothly
+    return allSalons.filter((s) => {
+      const sCity = (s.city ?? '').trim().toLowerCase();
+      return sCity && (sCity.includes(cityLower) || cityLower.includes(sCity));
+    });
+  }, [allSalons, center.lat, center.lng, radiusKm, location.city]);
+
+  const handleSilentRefresh = async () => {
+    setRefreshing(true);
+    await refreshSalons(true);
+    setRefreshing(false);
+  };
+
+  const handleBook = React.useCallback((s: Salon) => setBookingSalon(s), []);
+
+  const locationDisplay =
+    location.label || location.city || (locating ? 'Detecting your GPS location…' : 'Bhopal, MP (default)');
 
   return (
     <div>
@@ -116,64 +110,117 @@ export default function NearbySearchPage() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border-[1.5px] border-[#0A0A0A] bg-white p-4 shadow-[3px_3px_0px_#0A0A0A] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border-[1.5px] border-[#0A0A0A] bg-white p-4 shadow-[3px_3px_0px_#0A0A0A] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[#0A0A0A] bg-[#FACC15] text-[#0A0A0A]">
               <MapPin className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#737373]">
-                Searching Around
+                Live Nearby · Within {radiusKm} km
               </div>
-              <div className="truncate text-sm font-bold text-[#0A0A0A]">{locationLabel}</div>
+              <div className="truncate text-sm font-bold text-[#0A0A0A]">{locationDisplay}</div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" loading={locating} onClick={detectLocation}>
+            {/* Radius pills update only markers & list in-place */}
+            <div className="flex items-center gap-1 rounded-xl border-[1.5px] border-[#0A0A0A]/20 bg-[#F7F7F5] p-1">
+              {RADIUS_OPTIONS.map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  onClick={() => setRadiusKm(km)}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer',
+                    radiusKm === km
+                      ? 'bg-[#0A0A0A] text-[#FACC15]'
+                      : 'text-[#525252] hover:text-[#0A0A0A]'
+                  )}
+                >
+                  {km} km
+                </button>
+              ))}
+            </div>
+
+            <Button type="button" variant="outline" size="sm" onClick={() => setLocationModalOpen(true)}>
+              <MapPin className="h-4 w-4" />
+              Change City
+            </Button>
+            <Button type="button" variant="primary" size="sm" loading={locating} onClick={() => void detectLocation(true)}>
               <Crosshair className="h-4 w-4" />
               Use My GPS
             </Button>
-            <Button variant="primary" size="sm" loading={searching} onClick={() => fetchNearby(center)}>
-              <Search className="h-4 w-4" />
-              Search Nearby
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Refresh salons"
+              onClick={() => void handleSilentRefresh()}
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <NearbyMap center={center} salons={salons} onSelectBook={setBookingSalon} />
+            <NearbyMap
+              center={center}
+              salons={nearbySalons}
+              focusedSalonId={focusedSalonId}
+              onSelectBook={handleBook}
+            />
           </div>
 
           <div className="lg:col-span-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-lg font-bold text-[#0A0A0A]">
-                Closest Salons ({salons.length})
+                Closest Salons ({nearbySalons.length})
               </h2>
-              <Badge variant="black">Sorted by Distance</Badge>
+              <Badge variant="black">Auto-Loaded</Badge>
             </div>
 
-            {searching ? (
+            {salonsLoading && allSalons.length === 0 ? (
               <div className="space-y-3">
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-24 w-full" />
               </div>
-            ) : salons.length === 0 ? (
+            ) : nearbySalons.length === 0 ? (
               <EmptyState
                 icon={<Navigation className="h-6 w-6" />}
-                title="No GPS salons yet"
-                description="Salons registered with latitude & longitude coordinates will appear on this map automatically."
+                title={`No salons within ${radiusKm} km`}
+                description="Increase the distance radius above or switch to another city to see available salons."
+                action={
+                  <Button type="button" variant="primary" size="sm" onClick={() => setLocationModalOpen(true)}>
+                    Change City
+                  </Button>
+                }
               />
             ) : (
               <div className="max-h-[500px] space-y-3 overflow-y-auto pr-1">
-                {salons.map((salon) => {
+                {nearbySalons.map((salon) => {
                   const open = checkSalonOpen(salon);
+                  const focused = focusedSalonId === salon.id;
                   return (
                     <div
                       key={salon.id}
-                      className="flex gap-3 rounded-2xl border-[1.5px] border-[#0A0A0A] bg-white p-3 shadow-[2.5px_2.5px_0px_#0A0A0A]"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setFocusedSalonId(salon.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setFocusedSalonId(salon.id);
+                        }
+                      }}
+                      className={cn(
+                        'flex gap-3 rounded-2xl border-[1.5px] p-3 transition cursor-pointer',
+                        focused
+                          ? 'border-[#0A0A0A] bg-[#FEF9C3] shadow-[3.5px_3.5px_0px_#0A0A0A]'
+                          : 'border-[#0A0A0A] bg-white shadow-[2.5px_2.5px_0px_#0A0A0A] hover:bg-[#FEFCE8]'
+                      )}
                     >
                       <img
                         src={salon.image_url || DEFAULT_SALON_IMAGE}
@@ -205,7 +252,15 @@ export default function NearbySearchPage() {
                               </span>
                             )}
                           </div>
-                          <Button variant="primary" size="sm" onClick={() => setBookingSalon(salon)}>
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setBookingSalon(salon);
+                            }}
+                          >
                             Book
                           </Button>
                         </div>

@@ -1,23 +1,29 @@
 'use client';
 
 import * as React from 'react';
-import { MapPin, Clock, Phone, Star, Navigation } from 'lucide-react';
+import { MapPin, Clock, Phone, Star, Navigation, Flame } from 'lucide-react';
 import type { Salon } from '@/types/database';
 import { Card, Badge } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { checkSalonOpen, DEFAULT_SALON_IMAGE, formatTime } from '@/lib/utils';
 
-export function SalonCard({
+function SalonCardInner({
   salon,
   onDetails,
   onBook,
+  isViral = false,
 }: {
   salon: Salon;
   onDetails: (salon: Salon) => void;
   onBook: (salon: Salon) => void;
+  isViral?: boolean;
 }) {
   const open = checkSalonOpen(salon);
   const [imgSrc, setImgSrc] = React.useState(salon.image_url || DEFAULT_SALON_IMAGE);
+
+  React.useEffect(() => {
+    setImgSrc(salon.image_url || DEFAULT_SALON_IMAGE);
+  }, [salon.image_url]);
 
   return (
     <Card interactive className="flex h-full flex-col">
@@ -31,8 +37,14 @@ export function SalonCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/75 via-transparent to-transparent" />
 
-        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5 pr-16">
           <Badge variant={open ? 'open' : 'closed'}>{open ? 'Open Now' : 'Closed'}</Badge>
+          {isViral && (
+            <Badge variant="black">
+              <Flame className="h-3 w-3 text-[#FACC15]" />
+              Viral
+            </Badge>
+          )}
           {typeof salon.dist_km === 'number' && (
             <Badge variant="black">
               <Navigation className="h-3 w-3" />
@@ -76,10 +88,10 @@ export function SalonCard({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <Button variant="outline" size="sm" onClick={() => onDetails(salon)}>
+          <Button type="button" variant="outline" size="sm" onClick={() => onDetails(salon)}>
             View Details
           </Button>
-          <Button variant="primary" size="sm" onClick={() => onBook(salon)}>
+          <Button type="button" variant="primary" size="sm" onClick={() => onBook(salon)}>
             Book Now
           </Button>
         </div>
@@ -87,3 +99,5 @@ export function SalonCard({
     </Card>
   );
 }
+
+export const SalonCard = React.memo(SalonCardInner);

@@ -9,15 +9,24 @@ export default function NearbyMap({
   center,
   salons,
   onSelectBook,
+  focusedSalonId = null,
 }: {
   center: { lat: number; lng: number };
   salons: Salon[];
   onSelectBook: (salon: Salon) => void;
+  focusedSalonId?: string | null;
 }) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const mapRef = React.useRef<L.Map | null>(null);
   const layerRef = React.useRef<L.LayerGroup | null>(null);
+  const markersByIdRef = React.useRef<Map<string, L.Marker>>(new Map());
+  const onSelectBookRef = React.useRef(onSelectBook);
 
+  React.useEffect(() => {
+    onSelectBookRef.current = onSelectBook;
+  }, [onSelectBook]);
+
+  // Mount Leaflet map once
   React.useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -37,17 +46,20 @@ export default function NearbyMap({
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      markersByIdRef.current.clear();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Update markers & bounds in-place whenever center or filtered salons change
   React.useEffect(() => {
     const map = mapRef.current;
     const group = layerRef.current;
     if (!map || !group) return;
 
     group.clearLayers();
+    markersByIdRef.current.clear();
 
-    // User location marker
     const userIcon = L.divIcon({
       className: '',
       html: '<div class="user-location-dot"></div>',
@@ -88,7 +100,7 @@ export default function NearbyMap({
               <span style="background:#FEF9C3;border:1px solid #0A0A0A;border-radius:999px;padding:1px 7px;">★ ${Number(salon.rating ?? 4.5).toFixed(1)}</span>
               ${typeof salon.dist_km === 'number' ? `<span style="color:#0A0A0A;">${salon.dist_km.toFixed(1)} km away</span>` : ''}
             </div>
-            <button data-book="${salon.id}" style="margin-top:8px;width:100%;background:#FACC15;color:#0A0A0A;border:1.5px solid #0A0A0A;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
+            <button type="button" data-book="${salon.id}" style="margin-top:8px;width:100%;background:#FACC15;color:#0A0A0A;border:1.5px solid #0A0A0A;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;">Book Now</button>
           </div>
         </div>
       `;
@@ -97,16 +109,26 @@ export default function NearbyMap({
       marker.bindPopup(popupEl);
       marker.on('popupopen', () => {
         const btn = popupEl.querySelector(`[data-book="${salon.id}"]`);
-        btn?.addEventListener('click', () => onSelectBook(salon));
+        btn?.addEventListener('click', () => onSelectBookRef.current(salon));
       });
+      markersByIdRef.current.set(salon.id, marker);
     });
 
     if (bounds.length > 1) {
       map.fitBounds(L.latLngBounds(bounds).pad(0.18), { maxZoom: 15 });
     } else {
-      map.setView([center.lat, center.lng], 13);
+      map.flyTo([center.lat, center.lng], 13, { duration: 0.5 });
     }
-  }, [center.lat, center.lng, salons, onSelectBook]);
+  }, [center.lat, center.lng, salons]);
+
+  // Fly camera & open popup smoothly when a card is clicked
+  React.useEffect(() => {
+    if (!focusedSalonId || !mapRef.current) return;
+    const marker = markersByIdRef.current.get(focusedSalonId);
+    if (!marker) return;
+    mapRef.current.flyTo(marker.getLatLng(), 15, { duration: 0.6 });
+    marker.openPopup();
+  }, [focusedSalonId]);
 
   return (
     <div

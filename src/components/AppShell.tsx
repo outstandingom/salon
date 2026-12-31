@@ -3,8 +3,20 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Scissors, Compass, MapPin, CalendarCheck, User, Store, LogIn, AlertTriangle } from 'lucide-react';
+import {
+  Scissors,
+  Compass,
+  MapPin,
+  CalendarCheck,
+  User,
+  Store,
+  LogIn,
+  AlertTriangle,
+  ChevronDown,
+  Loader2,
+} from 'lucide-react';
 import { useAuth } from './AuthProvider';
+import { useLocation } from './LocationProvider';
 import { cn, isMerchant } from '@/lib/utils';
 
 export function BrandLogo({ inverted = false, size = 'md' }: { inverted?: boolean; size?: 'sm' | 'md' | 'lg' }) {
@@ -42,6 +54,7 @@ const navLinks = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { appUser, authUser, configured, loading } = useAuth();
+  const { location, locating, setLocationModalOpen } = useLocation();
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/reset-password';
   const partner = isMerchant(appUser);
 
@@ -60,10 +73,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 border-b-2 border-[#FACC15] bg-[#0A0A0A] text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="shrink-0 focus:outline-none">
-            <BrandLogo inverted />
-          </Link>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link href="/" className="shrink-0 focus:outline-none">
+              <BrandLogo inverted />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setLocationModalOpen(true)}
+              aria-label="Change current city or location"
+              title={location.label || 'Select your city'}
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[#FACC15]/50 bg-[#171717] px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-[#FACC15] hover:bg-[#222222] cursor-pointer"
+            >
+              {locating ? (
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#FACC15]" />
+              ) : (
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FACC15]" />
+              )}
+              <span className="max-w-[100px] truncate sm:max-w-[160px]">
+                {location.city || (locating ? 'Locating…' : 'Select City')}
+              </span>
+              <ChevronDown className="h-3 w-3 shrink-0 text-neutral-400" />
+            </button>
+          </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">
