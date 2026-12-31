@@ -1,5 +1,5 @@
 -- =============================================================================
--- SevaOnTime — Complete Supabase SQL Editor Schema
+-- Proo Cut — Complete Supabase SQL Editor Schema
 -- =============================================================================
 -- Paste this entire script into Supabase Dashboard -> SQL Editor -> New Query
 -- and click RUN. It is idempotent (safe to run more than once).

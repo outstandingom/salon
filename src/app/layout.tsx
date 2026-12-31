@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'SevaOnTime — Book Top Salons Instantly',
+  title: 'Proo Cut — Book Top Salons Instantly',
   description:
     'Discover nearby salons on the live map, pick your favorite barber, book time slots, and manage your salon studio — all in one crisp yellow & black platform.',
 };

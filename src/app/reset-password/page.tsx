@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
           <KeyRound className="h-5 w-5 text-[#0A0A0A]" />
         </div>
         <h1 className="font-display text-2xl font-bold text-[#0A0A0A]">Set a new password</h1>
-        <p className="mt-1 text-sm text-[#525252]">Choose a strong password for your SevaOnTime account.</p>
+        <p className="mt-1 text-sm text-[#525252]">Choose a strong password for your Proo Cut account.</p>
 
         <form onSubmit={handleUpdate} className="mt-5 space-y-4">
           <div>

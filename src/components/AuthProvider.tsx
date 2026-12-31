@@ -123,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setOwnerSalon(null);
   }, []);
 
-  // Register Android FCM push token automatically when running inside SevaOnTime native app
+  // Register Android FCM push token automatically when running inside Proo Cut native app
   React.useEffect(() => {
     if (!session?.access_token || typeof window === 'undefined') return;
     const bridge = (window as unknown as {
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           body: JSON.stringify({
             token: fcmToken,
             platform: 'android',
-            device_label: 'SevaOnTime Android',
+            device_label: 'Proo Cut Android',
           }),
         });
       } catch {

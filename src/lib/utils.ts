@@ -126,5 +126,5 @@ export function getFriendlyAuthError(message: string): string {
 }
 
 export function shortBookingId(id: string): string {
-  return `#ST${String(id).replace(/-/g, '').substring(0, 8).toUpperCase()}`;
+  return `#PC${String(id).replace(/-/g, '').substring(0, 8).toUpperCase()}`;
 }
